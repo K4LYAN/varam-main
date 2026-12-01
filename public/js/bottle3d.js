@@ -159,7 +159,14 @@
    * Mount a 3D bottle inside `host` (the .pdp-media box). Returns { destroy() }.
    * The flat SVG stays visible until the first 3D frame is ready.
    */
-  async function mount(host, product) {
+  /**
+   * opts (all optional):
+   *   hint: false      — no "drag to turn" label
+   *   idleSpin: false  — stays facing front until dragged
+   *   pour: true       — start empty; call pour() to fill it (cap lifts, a stream of the oil
+   *                      flows in, the level rises with a small slosh, the cap goes back on)
+   */
+  async function mount(host, product, opts = {}) {
     if (!host || !webglAvailable()) return null;
     const T = await loadThree();
 
@@ -177,7 +184,7 @@
     const hint = document.createElement("span");
     hint.className = "pdp-3d-hint";
     hint.textContent = isJar ? "Drag to turn the jar" : "Drag to turn the bottle — the full label is printed all round";
-    wrap.appendChild(hint);
+    if (opts.hint !== false) wrap.appendChild(hint);
 
     const renderer = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -185,7 +192,7 @@
     renderer.toneMapping = T.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 0.95;
     renderer.setClearColor(0x000000, 0);
-    wrap.insertBefore(renderer.domElement, hint);
+    wrap.prepend(renderer.domElement);
 
     const scene = new T.Scene();
     scene.environment = studioEnvironment(T, renderer);
@@ -235,6 +242,16 @@
       }),
     );
     sheen.renderOrder = 4;
+    // Add light only, never opacity: on the transparent canvas, plain additive blending also
+    // wrote alpha, so dark reflections showed as solid smoky glass wherever the bottle is empty
+    Object.assign(sheen.material, {
+      blending: T.CustomBlending,
+      blendEquation: T.AddEquation,
+      blendSrc: T.OneFactor,
+      blendDst: T.OneFactor,
+      blendSrcAlpha: T.ZeroFactor,
+      blendDstAlpha: T.OneFactor,
+    });
 
     // Oil / ghee / honey inside
     const content = new T.Mesh(
@@ -294,6 +311,61 @@
 
     model.add(content, label, glass, sheen, cap);
     scene.add(shadow);
+
+    /* ---- Pour: a stream of the oil fills the bottle ---- */
+    const fillTop = shape.fill; // content runs from y≈0 up to here
+    const streamTop = (isJar ? shape.top + 0.3 : shape.capY + 0.46) + 3; // starts above the frame
+    const stream = new T.Mesh(new T.CylinderGeometry(1, 1, 1, 32, 1, true).translate(0, -0.5, 0), content.material.clone());
+    stream.material.transparent = true;
+    stream.material.opacity = 0.93;
+    stream.visible = false;
+    model.add(stream);
+    const capRest = cap.position.y;
+    let pourStart = 0; // 0 = not pouring
+    const easeInOut = (x) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
+    const easeOut = (x) => 1 - Math.pow(1 - x, 3);
+    const clamp01 = (x) => Math.max(0, Math.min(1, x));
+    const streamRadius = isJar ? 0.09 : 0.055;
+    if (opts.pour) {
+      content.scale.y = 0.0001;
+      // Seen empty while it fills, so show only the near side of the glass: clear, not smoky
+      glass.material.side = T.FrontSide;
+    }
+
+    // Timeline (seconds): cap lifts 0–0.4 · stream falls 0.3–0.6 · oil rises 0.55–2.1 ·
+    // stream tail drops 2.0–2.35 · cap back 2.3–2.75
+    function pourFrame(now) {
+      const t = (now - pourStart) / 1000;
+      const lift = t < 2.3 ? easeOut(clamp01(t / 0.4)) : 1 - easeInOut(clamp01((t - 2.3) / 0.45));
+      cap.position.y = capRest + lift * 0.9;
+      cap.rotation.z = lift * 0.35;
+
+      const level = easeInOut(clamp01((t - 0.55) / 1.55));
+      content.scale.y = Math.max(0.0001, level);
+      const slosh = Math.sin(t * 11) * 0.03 * (1 - level) * clamp01((t - 0.55) * 4);
+      content.rotation.set(slosh, 0, slosh * 0.6);
+
+      const surface = Math.max(0.06, fillTop * level);
+      const head = streamTop - (streamTop - surface) * easeOut(clamp01((t - 0.3) / 0.3)); // falling tip
+      const tail = streamTop - (streamTop - surface) * easeInOut(clamp01((t - 2.0) / 0.35)); // top end drops away
+      const top = Math.min(streamTop, tail);
+      const bottom = Math.max(head, surface);
+      const length = top - bottom;
+      stream.visible = t > 0.3 && length > 0.01;
+      if (stream.visible) {
+        const thin = 1 - 0.35 * clamp01((t - 1.9) / 0.4); // thins out as it ends
+        stream.position.y = top;
+        stream.scale.set(streamRadius * thin, length, streamRadius * thin);
+      }
+      if (t > 2.8) {
+        pourStart = 0;
+        cap.position.y = capRest;
+        cap.rotation.z = 0;
+        content.scale.y = 1;
+        content.rotation.set(0, 0, 0);
+        stream.visible = false;
+      }
+    }
 
     // Frame the object
     const height = (isJar ? shape.top + 0.3 : shape.capY + 0.46) + 0.1;
@@ -371,11 +443,13 @@
         yaw += velocity;
         pitch *= Math.pow(0.2, dt);
         const idle = now - lastInteract > 2500;
-        if (idle && !reduceMotion) yaw += dt * 0.32;
+        if (idle && !reduceMotion && opts.idleSpin !== false) yaw += dt * 0.32;
       }
       model.rotation.set(pitch, yaw, 0);
+      if (pourStart) pourFrame(now);
       renderer.render(scene, camera);
-      const moving = dragging || Math.abs(velocity) > 0.0005 || Math.abs(pitch) > 0.001 || !reduceMotion;
+      const spinning = !reduceMotion && opts.idleSpin !== false;
+      const moving = dragging || Math.abs(velocity) > 0.0005 || Math.abs(pitch) > 0.001 || spinning || pourStart > 0;
       if (visible && moving && !document.hidden) raf = requestAnimationFrame(tick);
     }
     function wake() {
@@ -401,6 +475,16 @@
     if (reduceMotion) setTimeout(() => hint.classList.add("gone"), 4000);
 
     return {
+      /** Fill the bottle with a pour (instant when the visitor prefers reduced motion). */
+      pour() {
+        if (reduceMotion) {
+          content.scale.y = 1;
+          renderer.render(scene, camera);
+          return;
+        }
+        pourStart = performance.now();
+        wake();
+      },
       destroy() {
         alive = false;
         if (raf) cancelAnimationFrame(raf);

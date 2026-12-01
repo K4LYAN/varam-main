@@ -8,7 +8,7 @@
      Parchment     #FBF6EC  main canvas
      Ghani sand    #F4EAD7  alternating sections
      Tamarind      #2B1A10  type + footer
-     Kumkum        #8E2B1B  primary calls to action, the one bold colour
+     Forest        #27421F  primary calls to action and the header bar (from the mockup)
      Turmeric      #C8891A  highlights, focus, small accents
      Curry leaf    #5F7F22  stock and "natural" badges
 
@@ -22,8 +22,8 @@
   --alabaster: #fbf6ec;
   --sand: #f4ead7;
   --botanical: #2b1a10;
-  --kumkum: #8e2b1b;
-  --kumkum-600: #76220f;
+  --kumkum: #27421f; /* primary action colour: forest green (name kept so existing rules follow) */
+  --kumkum-600: #1c3216;
   --gold: #c8891a;
   --gold-600: #a86f12;
   --gold-50: #fbf1da;
@@ -42,7 +42,7 @@
   --leaf: var(--sage);
   --leaf-600: var(--sage-600);
   --leaf-50: var(--sage-50);
-  --amber: #a86f12;
+  --amber: #8a5a0d; /* darkened for 4.5:1 on cream */
   --amber-400: #e0a82e;
   --amber-50: var(--gold-50);
   --brass: #b08a3e;
@@ -52,7 +52,7 @@
   --blush: var(--sand);
   --ink: var(--botanical);
   --slate: #5c4636;
-  --muted: #84705d;
+  --muted: #6f5d4b; /* 5:1 on cream */
   --line: #e7d9bf;
 
   --radius: 16px;
@@ -112,7 +112,7 @@ instead of tracked-out capitals between diamonds */
   border-radius: 50%;
   transform: none;
   background: var(--kumkum);
-  box-shadow: 0 0 0 3px rgba(142, 43, 27, 0.12);
+  box-shadow: 0 0 0 3px rgba(39, 66, 31, 0.12);
 }
 .kicker::after {
   display: none;
@@ -252,11 +252,11 @@ textarea:focus {
 .btn-primary {
   background: var(--kumkum);
   color: #fffaf0;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.14) inset, 0 8px 20px -10px rgba(142, 43, 27, 0.65);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.14) inset, 0 8px 20px -10px rgba(39, 66, 31, 0.65);
 }
 .btn-primary:hover:not(:disabled) {
   background: var(--kumkum-600);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.14) inset, 0 14px 28px -12px rgba(142, 43, 27, 0.75);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.14) inset, 0 14px 28px -12px rgba(39, 66, 31, 0.75);
 }
 .btn-dark {
   background: var(--botanical);
@@ -277,10 +277,10 @@ textarea:focus {
   box-shadow: 0 10px 22px -14px rgba(43, 26, 16, 0.4);
 }
 .btn-wa {
-  background: #1f8a4c;
+  background: #1a7440;
 }
 .btn-wa:hover:not(:disabled) {
-  background: #18733f;
+  background: #145f34;
 }
 .link-arrow {
   color: var(--ink);
@@ -454,7 +454,7 @@ not "gone". */
 .stepper {
   background: var(--kumkum);
   color: #fffaf0;
-  box-shadow: 0 8px 20px -10px rgba(142, 43, 27, 0.65);
+  box-shadow: 0 8px 20px -10px rgba(39, 66, 31, 0.65);
   animation: stepper-in 0.28s var(--ease);
 }
 .stepper button {
@@ -705,18 +705,21 @@ body:has(.sticky-buy.show) .contact-float {
   display: none;
 }
 .contact-float .call-float {
-  background: var(--kumkum);
-  box-shadow: 0 12px 26px -10px rgba(142, 43, 27, 0.7);
+  background: #d8a64a;
+  box-shadow: 0 12px 26px -10px rgba(39, 66, 31, 0.7);
 }
 .contact-float .call-float:hover {
-  background: var(--kumkum-600);
+  background: #c8952f;
+}
+.contact-float a.call-float {
+  color: #1e2816; /* dark on gold reads better than white */
 }
 .contact-float .wa-float {
-  background: #1f8a4c;
-  box-shadow: 0 12px 26px -10px rgba(31, 138, 76, 0.7);
+  background: #1a7440;
+  box-shadow: 0 12px 26px -10px rgba(26, 116, 64, 0.7);
 }
 .contact-float .wa-float:hover {
-  background: #18733f;
+  background: #145f34;
 }
 .contact-float a:hover {
   transform: translateY(-2px);
@@ -784,7 +787,7 @@ never on the re-renders that follow each quantity change.
   color: var(--c-text);
   background:
     radial-gradient(120% 50% at 100% 0%, rgba(200, 137, 26, 0.2), transparent 60%),
-    radial-gradient(90% 40% at 0% 100%, rgba(142, 43, 27, 0.16), transparent 60%),
+    radial-gradient(90% 40% at 0% 100%, rgba(39, 66, 31, 0.16), transparent 60%),
     var(--c-bg);
   border-left: 1px solid var(--c-edge);
   box-shadow: -40px 0 80px -30px rgba(0, 0, 0, 0.6);
@@ -1273,244 +1276,308 @@ raised button */
 }
 
 /* =====================================================================
-   Dynamic island header
-   The bar floats as a dark tamarind glass capsule. It tightens once the
-   page scrolls, the menu grows out of it as a rounded panel, and on
-   "Add to cart" it swells briefly to show what was added (see
-   islandNotify in common.js), then settles back.
+   Header and top bar (as in the approved mockup)
+   A forest-green top bar with the contact details and delivery offer
+   (fixed when it fits, scrolling when it doesn't), then a light header
+   that sits on the page background: large logo and wordmark, links, a
+   search pill and a green cart button. It stays at the top while you
+   scroll and turns frosted once the page moves.
    ===================================================================== */
+
 /* The header's wrapper must not box it in, or "sticky" can only stick inside it */
 #site-header {
   display: contents;
 }
+
+/* ---- Top bar ---- */
+.utility {
+  position: relative;
+  z-index: 51;
+  background: #2b4723;
+  color: #f5ecd6;
+  font-size: 14px;
+}
+.utility .marquee {
+  padding: 0;
+  background: transparent;
+  color: inherit;
+}
+.utility a {
+  color: inherit;
+}
+.utility a:hover {
+  color: #ffe3a1;
+}
+.utility .marquee-track {
+  gap: 18px;
+  padding: 11px 9px;
+}
+.utility .marquee-track svg {
+  width: 17px;
+  height: 17px;
+  margin-right: 8px;
+  color: #f5ecd6;
+}
+.utility .marquee-track .dot {
+  width: 1px;
+  height: 18px;
+  background: rgba(245, 236, 214, 0.45);
+}
+.utility .marquee-track .dot.end {
+  margin-right: 9px;
+}
+/* Everything fits: show it once, centred, without scrolling */
+.utility.static .marquee {
+  width: auto;
+  justify-content: center;
+  animation: none;
+}
+.utility.static .marquee-track[aria-hidden] {
+  display: none;
+}
+.utility.static .marquee-track .dot.end {
+  display: none;
+}
+.utility.static .marquee-track {
+  gap: 26px;
+}
+
+/* ---- Header ---- */
 .site-header {
-  --i-bg: rgba(22, 15, 10, 0.9);
-  --i-edge: rgba(255, 236, 205, 0.1);
-  --i-text: #f7ecd8;
-  --i-muted: rgba(247, 236, 216, 0.68);
-  --i-gold: #f0b43c;
-  --i-spring: cubic-bezier(0.32, 1.3, 0.5, 1);
+  --h-forest: #27421f;
+  --h-ink: #1e2816;
+  --h-gold: #b8862b;
 
   position: sticky;
   top: 0;
   z-index: 50;
-  padding: 10px 12px 8px;
+  padding: 0;
   background: transparent;
   border: 0;
   box-shadow: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  pointer-events: none;
+  transition: background-color 0.35s var(--ease), box-shadow 0.35s var(--ease);
 }
 .site-header.is-scrolled {
-  background: transparent;
+  background: rgba(250, 240, 220, 0.86);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
   border: 0;
-  box-shadow: none;
+  box-shadow: 0 10px 30px -20px rgba(60, 40, 10, 0.6);
 }
-
-/* The capsule */
 .site-header .container {
   position: relative;
-  width: min(300px, 100%);
-  max-width: none;
-  min-height: 58px;
-  margin: 0 auto;
-  padding: 0 7px 0 8px;
-  gap: 10px;
-  border: 1px solid var(--i-edge);
-  border-radius: 999px;
-  background: var(--i-bg);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
-  backdrop-filter: blur(18px) saturate(150%);
-  box-shadow: 0 12px 32px -14px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  color: var(--i-text);
-  pointer-events: auto;
-  transition:
-    width 0.6s var(--i-spring),
-    min-height 0.5s var(--i-spring),
-    border-radius 0.5s var(--i-spring),
-    box-shadow 0.4s var(--ease);
-}
-.site-header.is-scrolled .container {
-  min-height: 50px;
-  box-shadow: 0 16px 36px -14px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  max-width: 1680px;
+  min-height: 74px;
+  gap: 18px;
+  padding: 8px clamp(16px, 2.4vw, 44px);
+  transition: min-height 0.35s var(--ease);
 }
 @media (min-width: 1024px) {
   .site-header .container {
-    width: min(1140px, 100%);
-    padding: 0 8px 0 10px;
+    min-height: 104px;
+    gap: clamp(20px, 2.6vw, 48px);
+  }
+  .site-header.is-scrolled .container {
+    min-height: 84px;
   }
 }
 
-/* Brand */
+/* Logo and wordmark */
 .site-header .brand {
-  gap: 9px;
-  transition: opacity 0.3s var(--ease), transform 0.4s var(--i-spring);
+  gap: 14px;
 }
 .site-header .brand img {
-  width: 40px;
-  height: 40px;
+  width: 54px;
+  height: 54px;
   border: 0;
-  box-shadow: 0 0 0 2px rgba(240, 180, 60, 0.35);
-  transition: width 0.4s var(--i-spring), height 0.4s var(--i-spring);
+  box-shadow: 0 0 0 2px #c79b45, 0 6px 14px -6px rgba(60, 40, 10, 0.6);
+  transition: width 0.35s var(--ease), height 0.35s var(--ease);
 }
 .site-header .brand b {
-  color: var(--i-text);
-  font-size: 18px;
-  letter-spacing: 0.1em;
+  font-family: var(--head);
+  font-weight: 700;
+  font-size: 22px;
+  letter-spacing: 0.04em;
+  color: var(--h-forest);
 }
 .site-header .brand small {
-  max-height: 14px;
-  overflow: hidden;
-  color: var(--i-gold);
-  font-size: 9px;
+  margin-top: 2px;
+  color: var(--h-ink);
+  font-size: 10px;
+  font-weight: 700;
   letter-spacing: 0.2em;
-  transition: max-height 0.4s var(--ease), opacity 0.3s var(--ease);
 }
-.site-header.is-scrolled .brand img {
-  width: 34px;
-  height: 34px;
-}
-.site-header.is-scrolled .brand small {
-  max-height: 0;
-  opacity: 0;
+@media (min-width: 1024px) {
+  .site-header .brand img {
+    width: 88px;
+    height: 88px;
+  }
+  .site-header.is-scrolled .brand img {
+    width: 66px;
+    height: 66px;
+  }
+  .site-header .brand b {
+    font-size: clamp(26px, 2.3vw, 40px);
+  }
+  .site-header .brand small {
+    font-size: clamp(11px, 0.85vw, 15px);
+  }
 }
 
-/* Desktop links and search */
+/* Links */
+.site-header .main-nav {
+  gap: clamp(4px, 1.6vw, 30px);
+}
 .site-header .main-nav a {
-  color: var(--i-muted);
+  padding: 8px 6px;
+  border-radius: 0;
+  background: none;
+  color: var(--h-ink);
   font-weight: 500;
-  font-size: 14.5px;
-  padding: 8px 14px;
-  transition: color 0.2s var(--ease), background-color 0.2s var(--ease);
+  font-size: clamp(15px, 1.1vw, 19px);
+  background-image: linear-gradient(var(--h-gold), var(--h-gold));
+  background-size: 0 2px;
+  background-position: 50% 100%;
+  background-repeat: no-repeat;
+  transition: color 0.2s var(--ease), background-size 0.3s var(--ease);
 }
-.site-header .main-nav a:hover {
-  background: rgba(255, 240, 214, 0.08);
-  color: var(--i-text);
-}
+.site-header .main-nav a:hover,
 .site-header .main-nav a[aria-current="page"] {
-  background: rgba(255, 240, 214, 0.1);
-  color: var(--i-text);
+  background-color: transparent;
+  color: var(--h-forest);
+  background-size: 100% 2px;
+}
+
+/* Search pill */
+.site-header .header-search {
+  max-width: 470px;
 }
 .site-header .header-search svg {
-  color: var(--i-muted);
-  top: 11px;
+  left: 22px;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  transform: translateY(-50%);
+  color: var(--h-ink);
 }
 .site-header .header-search input {
-  height: 42px;
-  border: 1px solid var(--i-edge);
-  background: rgba(0, 0, 0, 0.28);
-  color: var(--i-text);
+  height: 58px;
+  padding-left: 58px;
+  border: 1px solid transparent;
+  background: rgba(255, 250, 240, 0.8);
+  color: var(--h-ink);
+  font-size: 16px;
+  box-shadow: 0 8px 22px -16px rgba(60, 40, 10, 0.6);
 }
 .site-header .header-search input::placeholder {
-  color: rgba(247, 236, 216, 0.45);
+  color: #7a7060;
 }
 .site-header .header-search input:focus {
-  border-color: var(--i-gold);
-  background: rgba(0, 0, 0, 0.38);
-  box-shadow: 0 0 0 4px rgba(240, 180, 60, 0.18);
+  border-color: var(--h-gold);
+  background: #fffaf0;
+  box-shadow: 0 0 0 4px rgba(184, 134, 43, 0.18);
 }
 .site-header .search-results {
-  border: 1px solid var(--i-edge);
+  top: 64px;
   border-radius: 18px;
-  background: rgba(22, 15, 10, 0.97);
-  color: var(--i-text);
-  box-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.7);
-}
-.site-header .search-results a:hover,
-.site-header .search-results a.active {
-  background: rgba(255, 240, 214, 0.08);
 }
 
-/* Round buttons inside the island */
+/* Round green buttons: cart (and menu on phones) */
 .site-header .icon-btn {
-  width: 42px;
-  height: 42px;
-  min-width: 42px;
-  border: 1px solid var(--i-edge);
-  background: rgba(255, 240, 214, 0.07);
-  color: var(--i-text);
-  transition: background-color 0.2s var(--ease), transform 0.3s var(--i-spring);
+  width: 46px;
+  height: 46px;
+  min-width: 46px;
+  border: 0;
+  background: var(--h-forest);
+  color: #fffaf0;
+  box-shadow: 0 10px 20px -12px rgba(28, 50, 22, 0.9);
+  transition: transform 0.3s var(--ease), background-color 0.2s var(--ease);
 }
 .site-header .icon-btn:hover {
-  background: rgba(255, 240, 214, 0.14);
-  border-color: var(--i-edge);
+  background: #1c3216;
+  transform: translateY(-1px);
 }
 .site-header .icon-btn:active {
-  transform: scale(0.92);
+  transform: scale(0.94);
 }
 .site-header .icon-btn svg {
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
+}
+@media (min-width: 1024px) {
+  .site-header .cart-btn {
+    width: 60px;
+    height: 60px;
+    min-width: 60px;
+  }
+  .site-header .cart-btn svg {
+    width: 26px;
+    height: 26px;
+  }
 }
 .site-header .cart-count {
-  border-color: #160f0a;
+  border-color: #fffaf0;
+  background: var(--h-gold);
+  color: #1e2816;
 }
 .site-header :focus-visible {
-  outline: 2px solid var(--i-gold);
-  outline-offset: 2px;
+  outline: 2px solid var(--h-gold);
+  outline-offset: 3px;
 }
 
-/* Menu: a rounded panel that grows out of the island */
+/* Phone menu: a card that drops over the page under the header */
 .site-header .mobile-nav {
-  /* Floats over the page under the island instead of pushing the page down */
   position: absolute;
   z-index: 2;
-  top: calc(100% - 2px);
+  top: calc(100% - 4px);
   left: 0;
   right: 0;
-  width: min(300px, calc(100% - 24px));
-  max-height: calc(100dvh - 120px);
+  width: min(340px, calc(100% - 24px));
+  max-height: calc(100dvh - 140px);
   overflow-y: auto;
   margin: 0 auto;
   padding: 10px 14px 12px;
-  border: 1px solid var(--i-edge);
-  border-top: 1px solid var(--i-edge);
-  border-radius: 26px;
-  background: rgba(22, 15, 10, 0.94);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
-  backdrop-filter: blur(18px) saturate(150%);
-  box-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.7);
-  pointer-events: auto;
+  border: 1px solid rgba(184, 134, 43, 0.3);
+  border-radius: 24px;
+  background: #fffaf0;
+  box-shadow: 0 24px 48px -20px rgba(60, 40, 10, 0.6);
   transform-origin: 50% 0;
 }
 .site-header .mobile-nav:not(.hidden) {
-  animation: island-open 0.5s var(--i-spring);
+  animation: menu-open 0.4s var(--ease);
 }
-@keyframes island-open {
+@keyframes menu-open {
   from {
     opacity: 0;
-    transform: translateY(-14px) scale(0.86, 0.6);
-    border-radius: 999px;
+    transform: translateY(-10px) scale(0.97);
   }
 }
 .site-header .mobile-nav a {
   padding: 13px 6px;
-  border-bottom: 1px solid var(--i-edge);
-  color: var(--i-text);
+  border-bottom: 1px solid rgba(39, 66, 31, 0.12);
+  color: var(--h-ink);
   font-weight: 500;
 }
 .site-header .mobile-nav a:last-child {
   border-bottom: 0;
 }
 .site-header .mobile-nav a:hover {
-  color: var(--i-gold);
+  color: var(--h-forest);
 }
 .site-header .mobile-search input {
-  border: 1px solid var(--i-edge);
-  background: rgba(0, 0, 0, 0.3);
-  color: var(--i-text);
+  border: 1px solid rgba(39, 66, 31, 0.15);
+  background: #f6ead0;
+  color: var(--h-ink);
 }
-.site-header:has(.menu-btn[aria-expanded="true"]) .container {
-  border-radius: 30px;
-}
-/* Page dims behind the open menu */
+/* Page dims behind the open menu; the dim area catches the closing tap */
 .site-header::before {
   content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: rgba(20, 12, 6, 0.38);
+  background: rgba(30, 24, 10, 0.32);
   -webkit-backdrop-filter: blur(3px);
   backdrop-filter: blur(3px);
   opacity: 0;
@@ -1519,49 +1586,49 @@ raised button */
 }
 .site-header:has(.menu-btn[aria-expanded="true"])::before {
   opacity: 1;
-  /* Catch the tap that closes the menu so it doesn't also press something on the page */
   pointer-events: auto;
 }
 
-/* Add to cart: the island swells and shows what was added */
+/* Added to cart: the header row briefly shows what was added (islandNotify in common.js) */
 .island-note {
   position: absolute;
-  inset: 0;
+  inset: 8px clamp(16px, 2.4vw, 44px);
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 0 8px 0 10px;
+  justify-content: center;
+  gap: 14px;
+  border-radius: 999px;
+  background: #27421f;
+  color: #fffaf0;
   opacity: 0;
   visibility: hidden;
-  transform: scale(0.92);
-  transition: opacity 0.3s var(--ease), transform 0.45s var(--i-spring), visibility 0.3s;
+  transform: scale(0.96);
+  transition: opacity 0.3s var(--ease), transform 0.45s var(--ease), visibility 0.3s;
 }
 .island-note .tick {
   display: grid;
   place-items: center;
   flex: none;
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
-  background: #5f7f22;
+  background: #b8862b;
   color: #fff;
   font-weight: 800;
 }
 .island-note .txt {
-  flex: 1;
   min-width: 0;
   line-height: 1.25;
 }
 .island-note .txt b {
   display: block;
-  font-size: 14px;
-  color: var(--i-text);
+  font-size: 15px;
 }
 .island-note .txt small {
   display: block;
   overflow: hidden;
-  font-size: 12.5px;
-  color: var(--i-muted);
+  font-size: 13px;
+  opacity: 0.8;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -1571,71 +1638,52 @@ raised button */
   padding: 0 16px;
   border: 0;
   border-radius: 999px;
-  background: var(--i-gold);
-  color: #1a1009;
+  background: #fffaf0;
+  color: #27421f;
   font-weight: 700;
-  font-size: 14px;
   cursor: pointer;
 }
-.site-header.island-notify .container {
-  width: min(380px, 100%);
-  min-height: 70px;
-  border-radius: 36px;
-}
-@media (min-width: 1024px) {
-  .site-header.island-notify .container {
-    width: min(1140px, 100%);
-  }
-  .island-note {
-    justify-content: center;
-  }
-  .island-note .txt {
-    flex: none;
-    max-width: 420px;
-  }
+.site-header .container > :not(.island-note) {
+  transition: opacity 0.25s var(--ease);
 }
 .site-header.island-notify .container > :not(.island-note) {
   opacity: 0;
-  transform: scale(0.94);
   pointer-events: none;
-}
-.site-header .container > :not(.island-note) {
-  transition: opacity 0.25s var(--ease), transform 0.4s var(--i-spring);
 }
 .site-header.island-notify .island-note {
   opacity: 1;
   visibility: visible;
   transform: none;
-  transition-delay: 0.12s;
+  transition-delay: 0.1s;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .site-header,
-.site-header * {
+  .site-header * {
     animation: none !important;
     transition: none !important;
   }
 }
 
-/* One slim bar: the delivery offer leads the scrolling contact strip */
-.utility {
-  position: relative;
+/* Product tabs: two by two on phones, so no tab is cut off at the edge */
+@media (max-width: 520px) {
+  .tab-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    overflow: visible;
+  }
+  .tab-list button {
+    white-space: normal;
+  }
 }
-.utility .marquee {
-  padding: 0;
+
+/* Footer in the same deep forest as the top bar and header */
+.site-footer {
+  background: #1f3219;
 }
-.utility .announce-item {
-  color: #f6c65a;
-  font-weight: 600;
+.site-footer .brand small {
+  color: #e9b75a;
 }
-.utility::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -7px;
-  height: 14px;
-  background: var(--kolam-rule) repeat-x center / 48px 14px;
-  opacity: 0.8;
-  pointer-events: none;
+.site-footer .legal {
+  border-top-color: rgba(245, 236, 214, 0.14);
 }

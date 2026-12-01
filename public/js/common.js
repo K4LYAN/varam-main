@@ -409,16 +409,25 @@ ${size ? `<text x="120" y="386" text-anchor="middle" font-family="Inter, sans-se
   }
 
   function utilityTrack(s, copy) {
+    const tab = copy ? ' tabindex="-1"' : "";
+    // "Free home delivery on orders above ₹999 · Free pickup at our Vijayawada store" → two items
+    const [delivery, pickup] = String(s.announcement || "").split(/\s+·\s+/);
     const items = [
-      s.announcement ? `<span class="announce-item">${I.truck}${esc(s.announcement)}</span>` : "",
-      `<span>${I.pin}${esc(s.storeAddress)}</span>`,
-      `<a href="${telHref(s.storePhone)}"${copy ? ' tabindex="-1"' : ""}>${I.phone}Call ${esc(s.storePhone)}</a>`,
-      s.whatsappNumber ? `<a href="${waHref(s)}" target="_blank" rel="noopener"${copy ? ' tabindex="-1"' : ""}>${I.wa}WhatsApp ${esc(s.whatsappPhone || "+" + s.whatsappNumber)}</a>` : "",
-      s.emails?.primary ? `<a href="mailto:${esc(s.emails.primary)}"${copy ? ' tabindex="-1"' : ""}>${I.mail}${esc(s.emails.primary)}</a>` : "",
+      s.whatsappNumber ? `<a href="${waHref(s)}" target="_blank" rel="noopener"${tab}>${I.wa}WhatsApp: ${esc(s.whatsappPhone || "+" + s.whatsappNumber)}</a>` : "",
+      s.emails?.primary ? `<a href="mailto:${esc(s.emails.primary)}"${tab}>${I.mail}${esc(s.emails.primary)}</a>` : "",
       s.storeHours ? `<span>${I.clock}${esc(s.storeHours)}</span>` : "",
-      `<span>${I.globe}We ship across India &amp; worldwide</span>`,
+      delivery ? `<span>${I.truck}${esc(delivery)}</span>` : "",
+      pickup ? `<span>${I.store}${esc(pickup)}</span>` : "",
     ].filter(Boolean);
-    return `<div class="marquee-track"${copy ? ' aria-hidden="true"' : ""}>${items.join('<i class="dot" aria-hidden="true">✦</i>')}<i class="dot" aria-hidden="true">✦</i></div>`;
+    return `<div class="marquee-track"${copy ? ' aria-hidden="true"' : ""}>${items.join('<i class="dot" aria-hidden="true"></i>')}<i class="dot end" aria-hidden="true"></i></div>`;
+  }
+
+  /** The top bar scrolls only when its items don't fit on one line. */
+  function fitUtility(bar) {
+    if (!bar) return;
+    bar.classList.add("static");
+    const track = $(".marquee-track", bar);
+    if (track && track.scrollWidth > bar.clientWidth - 16) bar.classList.remove("static");
   }
 
   function renderHeader() {
@@ -427,7 +436,7 @@ ${size ? `<text x="120" y="386" text-anchor="middle" font-family="Inter, sans-se
     if (!mount || !s) return;
     mount.innerHTML = `
       <a class="skip" href="${location.pathname}#main">Skip to content</a>
-      <div class="utility" aria-label="Delivery offer and store contact"><div class="marquee">${utilityTrack(s)}${utilityTrack(s, true)}</div></div>
+      <div class="utility" aria-label="Store contact and delivery"><div class="marquee">${utilityTrack(s)}${utilityTrack(s, true)}</div></div>
       <header class="site-header"><div class="container">
         <a class="brand" href="index.html" aria-label="Varam&#39;s home"><img src="img/varam-logo.jpg" alt="" width="44" height="44"><span><b>VARAM&#39;S</b><small>COLD-PRESSED OILS</small></span></a>
         <nav class="main-nav" aria-label="Main">${NAV.map((n) => `<a href="${n.href}"${location.pathname.endsWith("/" + n.href) ? ' aria-current="page"' : ""}>${n.label}</a>`).join("")}</nav>
@@ -464,6 +473,10 @@ ${size ? `<text x="120" y="386" text-anchor="middle" font-family="Inter, sans-se
         menuBtn.focus();
       }
     });
+    const bar = $(".utility", mount);
+    fitUtility(bar);
+    window.addEventListener("resize", () => fitUtility(bar));
+    document.fonts?.ready.then(() => fitUtility(bar));
     wireSearch($("#site-search", mount), $("#search-results", mount));
     $("#mobile-search", mount).addEventListener("keydown", (e) => {
       if (e.key === "Enter") goSearch(e.target.value);
