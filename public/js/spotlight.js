@@ -185,8 +185,12 @@
   }
   /* The hero fills the screen below the site header (bars + menu), measured live */
   function fitStage() {
-    const header = document.getElementById("site-header");
-    root.style.setProperty("--nav-h", `${header ? header.offsetHeight : 0}px`);
+    // #site-header is display: contents, so add up the bars and the island inside it
+    const parts = [...(document.getElementById("site-header")?.children || [])].filter((el) => !/absolute|fixed/.test(getComputedStyle(el).position));
+    root.style.setProperty("--nav-h", `${parts.reduce((h, el) => h + el.offsetHeight, 0)}px`);
+    // The floating island sits over the top of the hero rather than on a strip of its own
+    const island = document.querySelector(".site-header");
+    root.style.setProperty("--island-h", `${island ? island.offsetHeight : 0}px`);
     placeLanding();
   }
   // Mark the hero as on screen (the floating Call / WhatsApp buttons step aside meanwhile)

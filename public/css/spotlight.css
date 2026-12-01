@@ -9,6 +9,9 @@
    ===================================================================== */
 
 .spotlight {
+  /* Reach up behind the floating header island (heights measured in spotlight.js) */
+  margin-top: calc(-1 * var(--island-h, 0px));
+  padding-top: var(--island-h, 0px);
   --parchment: #fbf3e2;
   --parchment-deep: #f3e2bd;
   --turmeric: #c8891a;

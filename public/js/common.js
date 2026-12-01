@@ -410,6 +410,7 @@ ${size ? `<text x="120" y="386" text-anchor="middle" font-family="Inter, sans-se
 
   function utilityTrack(s, copy) {
     const items = [
+      s.announcement ? `<span class="announce-item">${I.truck}${esc(s.announcement)}</span>` : "",
       `<span>${I.pin}${esc(s.storeAddress)}</span>`,
       `<a href="${telHref(s.storePhone)}"${copy ? ' tabindex="-1"' : ""}>${I.phone}Call ${esc(s.storePhone)}</a>`,
       s.whatsappNumber ? `<a href="${waHref(s)}" target="_blank" rel="noopener"${copy ? ' tabindex="-1"' : ""}>${I.wa}WhatsApp ${esc(s.whatsappPhone || "+" + s.whatsappNumber)}</a>` : "",
@@ -426,8 +427,7 @@ ${size ? `<text x="120" y="386" text-anchor="middle" font-family="Inter, sans-se
     if (!mount || !s) return;
     mount.innerHTML = `
       <a class="skip" href="${location.pathname}#main">Skip to content</a>
-      <div class="utility" aria-label="Store contact"><div class="marquee">${utilityTrack(s)}${utilityTrack(s, true)}</div></div>
-      ${s.announcement ? `<div class="announce">${esc(s.announcement)}</div>` : ""}
+      <div class="utility" aria-label="Delivery offer and store contact"><div class="marquee">${utilityTrack(s)}${utilityTrack(s, true)}</div></div>
       <header class="site-header"><div class="container">
         <a class="brand" href="index.html" aria-label="Varam&#39;s home"><img src="img/varam-logo.jpg" alt="" width="44" height="44"><span><b>VARAM&#39;S</b><small>COLD-PRESSED OILS</small></span></a>
         <nav class="main-nav" aria-label="Main">${NAV.map((n) => `<a href="${n.href}"${location.pathname.endsWith("/" + n.href) ? ' aria-current="page"' : ""}>${n.label}</a>`).join("")}</nav>
@@ -452,6 +452,18 @@ ${size ? `<text x="120" y="386" text-anchor="middle" font-family="Inter, sans-se
       menuBtn.innerHTML = open ? I.close : I.menu;
     });
     $$("#mobile-nav a", mount).forEach((a) => a.addEventListener("click", () => menuBtn.click()));
+    // Close the menu on a tap outside the island, or with Escape
+    const menuOpen = () => !mobile.classList.contains("hidden");
+    document.addEventListener("click", (e) => {
+      // (a tap on the menu button swaps its icon, so the tapped node may already be detached)
+      if (menuOpen() && e.target.isConnected && !e.target.closest(".site-header .container, #mobile-nav")) menuBtn.click();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && menuOpen()) {
+        menuBtn.click();
+        menuBtn.focus();
+      }
+    });
     wireSearch($("#site-search", mount), $("#search-results", mount));
     $("#mobile-search", mount).addEventListener("keydown", (e) => {
       if (e.key === "Enter") goSearch(e.target.value);
@@ -1023,7 +1035,29 @@ ${size ? `<text x="120" y="386" text-anchor="middle" font-family="Inter, sans-se
   async function addToCart(variantId, quantity = 1, fromEl, label) {
     if (fromEl && window.VaramMotion) window.VaramMotion.flyToCart(fromEl);
     await Cart.add(Number(variantId), quantity);
-    if (label) toast(`${label} added to cart`, { action: { label: "View cart", onClick: openDrawer } });
+    if (label && !islandNotify(label)) toast(`${label} added to cart`, { action: { label: "View cart", onClick: openDrawer } });
+  }
+
+  /** The header island swells for a moment to show what was just added. Returns false if there is no island. */
+  let islandTimer = 0;
+  function islandNotify(label) {
+    const header = $(".site-header");
+    const box = header && $(".container", header);
+    if (!box) return false;
+    let note = $(".island-note", box);
+    if (!note) {
+      note = document.createElement("div");
+      note.className = "island-note";
+      note.setAttribute("role", "status");
+      box.appendChild(note);
+    }
+    note.innerHTML = `<span class="tick" aria-hidden="true">✓</span><span class="txt"><b>Added to cart</b><small>${esc(label)}</small></span><button type="button" data-open-cart>View cart</button>`;
+    header.classList.remove("island-notify");
+    void box.offsetWidth;
+    header.classList.add("island-notify");
+    clearTimeout(islandTimer);
+    islandTimer = setTimeout(() => header.classList.remove("island-notify"), 2800);
+    return true;
   }
 
   /* ---------------- Boot ---------------- */

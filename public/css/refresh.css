@@ -67,7 +67,6 @@
 }
 
 /* ---------------- Canvas & type ---------------- */
-
 html,
 body {
   background-color: var(--alabaster);
@@ -135,7 +134,6 @@ instead of tracked-out capitals between diamonds */
 }
 
 /* ---------------- Section rhythm ---------------- */
-
 .section {
   padding: 56px 0;
 }
@@ -166,7 +164,6 @@ instead of tracked-out capitals between diamonds */
 }
 
 /* ---------------- Frosted header ---------------- */
-
 .site-header {
   background: rgba(251, 246, 236, 0.85);
   -webkit-backdrop-filter: saturate(160%) blur(14px);
@@ -223,19 +220,16 @@ textarea:focus {
   box-shadow: 0 0 0 4px rgba(200, 137, 26, 0.18);
   outline: none;
 }
-.utility,
-.announce {
+.utility {
   background: var(--botanical);
   color: #eadcc0;
   border-bottom: 0;
 }
-.utility a,
-.announce a {
+.utility a {
   color: #f1c66b;
 }
 
 /* ---------------- Buttons ---------------- */
-
 .btn {
   font-family: var(--body);
   font-weight: 600;
@@ -312,7 +306,6 @@ textarea:focus {
 }
 
 /* ---------------- Product cards ---------------- */
-
 .card {
   background: var(--surface);
   border: 1px solid var(--hairline);
@@ -510,7 +503,6 @@ on light */
 }
 
 /* ---------------- Category tiles ---------------- */
-
 .cat-tile {
   border-radius: var(--radius);
   box-shadow: var(--shadow);
@@ -583,7 +575,6 @@ notes and reach cards: tactile surfaces */
 }
 
 /* ---------------- Product page ---------------- */
-
 .pdp-media {
   background:
     radial-gradient(65% 55% at 50% 40%, #ffffff 0%, rgba(255, 255, 255, 0) 70%),
@@ -617,7 +608,6 @@ notes and reach cards: tactile surfaces */
 }
 
 /* Cart drawer: see "Premium cart" at the end of this file */
-
 .sf-backdrop {
   background: rgba(43, 26, 16, 0.38);
   -webkit-backdrop-filter: blur(3px);
@@ -625,7 +615,6 @@ notes and reach cards: tactile surfaces */
 }
 
 /* ---------------- Footer ---------------- */
-
 .site-footer {
   background: var(--botanical);
   color: #d9c7a8;
@@ -646,27 +635,25 @@ notes and reach cards: tactile surfaces */
 }
 
 /* ---------------- Scroll reveal (motion-safe) ---------------- */
-
 @media (prefers-reduced-motion: reduce) {
   .card,
-  .btn,
-  .card-media svg,
-  .card-media img,
-  .cat-tile img,
-  .drawer {
+.btn,
+.card-media svg,
+.card-media img,
+.cat-tile img,
+.drawer {
     transition: none !important;
   }
   .stepper {
     animation: none;
   }
   .card:hover,
-  .btn:hover:not(:disabled) {
+.btn:hover:not(:disabled) {
     transform: none;
   }
 }
 
 /* ---------------- Overflow guards ---------------- */
-
 html,
 body {
   overflow-x: clip;
@@ -679,7 +666,6 @@ iframe {
 }
 
 /* ---------------- Floating Call + WhatsApp buttons ---------------- */
-
 /* Stacked in the bottom-right corner: Call (kumkum) above WhatsApp (green).
    Labelled pills on tablets and desktops; round icon buttons on phones. */
 .contact-float {
@@ -782,7 +768,6 @@ set in
    common.js),
 never on the re-renders that follow each quantity change.
    ===================================================================== */
-
 .drawer {
   --c-bg: #160f0a;
   --c-panel: rgba(255, 240, 214, 0.045);
@@ -1285,4 +1270,372 @@ raised button */
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* =====================================================================
+   Dynamic island header
+   The bar floats as a dark tamarind glass capsule. It tightens once the
+   page scrolls, the menu grows out of it as a rounded panel, and on
+   "Add to cart" it swells briefly to show what was added (see
+   islandNotify in common.js), then settles back.
+   ===================================================================== */
+/* The header's wrapper must not box it in, or "sticky" can only stick inside it */
+#site-header {
+  display: contents;
+}
+.site-header {
+  --i-bg: rgba(22, 15, 10, 0.9);
+  --i-edge: rgba(255, 236, 205, 0.1);
+  --i-text: #f7ecd8;
+  --i-muted: rgba(247, 236, 216, 0.68);
+  --i-gold: #f0b43c;
+  --i-spring: cubic-bezier(0.32, 1.3, 0.5, 1);
+
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  padding: 10px 12px 8px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  pointer-events: none;
+}
+.site-header.is-scrolled {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+/* The capsule */
+.site-header .container {
+  position: relative;
+  width: min(300px, 100%);
+  max-width: none;
+  min-height: 58px;
+  margin: 0 auto;
+  padding: 0 7px 0 8px;
+  gap: 10px;
+  border: 1px solid var(--i-edge);
+  border-radius: 999px;
+  background: var(--i-bg);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+  box-shadow: 0 12px 32px -14px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  color: var(--i-text);
+  pointer-events: auto;
+  transition:
+    width 0.6s var(--i-spring),
+    min-height 0.5s var(--i-spring),
+    border-radius 0.5s var(--i-spring),
+    box-shadow 0.4s var(--ease);
+}
+.site-header.is-scrolled .container {
+  min-height: 50px;
+  box-shadow: 0 16px 36px -14px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+@media (min-width: 1024px) {
+  .site-header .container {
+    width: min(1140px, 100%);
+    padding: 0 8px 0 10px;
+  }
+}
+
+/* Brand */
+.site-header .brand {
+  gap: 9px;
+  transition: opacity 0.3s var(--ease), transform 0.4s var(--i-spring);
+}
+.site-header .brand img {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  box-shadow: 0 0 0 2px rgba(240, 180, 60, 0.35);
+  transition: width 0.4s var(--i-spring), height 0.4s var(--i-spring);
+}
+.site-header .brand b {
+  color: var(--i-text);
+  font-size: 18px;
+  letter-spacing: 0.1em;
+}
+.site-header .brand small {
+  max-height: 14px;
+  overflow: hidden;
+  color: var(--i-gold);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  transition: max-height 0.4s var(--ease), opacity 0.3s var(--ease);
+}
+.site-header.is-scrolled .brand img {
+  width: 34px;
+  height: 34px;
+}
+.site-header.is-scrolled .brand small {
+  max-height: 0;
+  opacity: 0;
+}
+
+/* Desktop links and search */
+.site-header .main-nav a {
+  color: var(--i-muted);
+  font-weight: 500;
+  font-size: 14.5px;
+  padding: 8px 14px;
+  transition: color 0.2s var(--ease), background-color 0.2s var(--ease);
+}
+.site-header .main-nav a:hover {
+  background: rgba(255, 240, 214, 0.08);
+  color: var(--i-text);
+}
+.site-header .main-nav a[aria-current="page"] {
+  background: rgba(255, 240, 214, 0.1);
+  color: var(--i-text);
+}
+.site-header .header-search svg {
+  color: var(--i-muted);
+  top: 11px;
+}
+.site-header .header-search input {
+  height: 42px;
+  border: 1px solid var(--i-edge);
+  background: rgba(0, 0, 0, 0.28);
+  color: var(--i-text);
+}
+.site-header .header-search input::placeholder {
+  color: rgba(247, 236, 216, 0.45);
+}
+.site-header .header-search input:focus {
+  border-color: var(--i-gold);
+  background: rgba(0, 0, 0, 0.38);
+  box-shadow: 0 0 0 4px rgba(240, 180, 60, 0.18);
+}
+.site-header .search-results {
+  border: 1px solid var(--i-edge);
+  border-radius: 18px;
+  background: rgba(22, 15, 10, 0.97);
+  color: var(--i-text);
+  box-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.7);
+}
+.site-header .search-results a:hover,
+.site-header .search-results a.active {
+  background: rgba(255, 240, 214, 0.08);
+}
+
+/* Round buttons inside the island */
+.site-header .icon-btn {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  border: 1px solid var(--i-edge);
+  background: rgba(255, 240, 214, 0.07);
+  color: var(--i-text);
+  transition: background-color 0.2s var(--ease), transform 0.3s var(--i-spring);
+}
+.site-header .icon-btn:hover {
+  background: rgba(255, 240, 214, 0.14);
+  border-color: var(--i-edge);
+}
+.site-header .icon-btn:active {
+  transform: scale(0.92);
+}
+.site-header .icon-btn svg {
+  width: 20px;
+  height: 20px;
+}
+.site-header .cart-count {
+  border-color: #160f0a;
+}
+.site-header :focus-visible {
+  outline: 2px solid var(--i-gold);
+  outline-offset: 2px;
+}
+
+/* Menu: a rounded panel that grows out of the island */
+.site-header .mobile-nav {
+  /* Floats over the page under the island instead of pushing the page down */
+  position: absolute;
+  z-index: 2;
+  top: calc(100% - 2px);
+  left: 0;
+  right: 0;
+  width: min(300px, calc(100% - 24px));
+  max-height: calc(100dvh - 120px);
+  overflow-y: auto;
+  margin: 0 auto;
+  padding: 10px 14px 12px;
+  border: 1px solid var(--i-edge);
+  border-top: 1px solid var(--i-edge);
+  border-radius: 26px;
+  background: rgba(22, 15, 10, 0.94);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+  box-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.7);
+  pointer-events: auto;
+  transform-origin: 50% 0;
+}
+.site-header .mobile-nav:not(.hidden) {
+  animation: island-open 0.5s var(--i-spring);
+}
+@keyframes island-open {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.86, 0.6);
+    border-radius: 999px;
+  }
+}
+.site-header .mobile-nav a {
+  padding: 13px 6px;
+  border-bottom: 1px solid var(--i-edge);
+  color: var(--i-text);
+  font-weight: 500;
+}
+.site-header .mobile-nav a:last-child {
+  border-bottom: 0;
+}
+.site-header .mobile-nav a:hover {
+  color: var(--i-gold);
+}
+.site-header .mobile-search input {
+  border: 1px solid var(--i-edge);
+  background: rgba(0, 0, 0, 0.3);
+  color: var(--i-text);
+}
+.site-header:has(.menu-btn[aria-expanded="true"]) .container {
+  border-radius: 30px;
+}
+/* Page dims behind the open menu */
+.site-header::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: rgba(20, 12, 6, 0.38);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s var(--ease);
+}
+.site-header:has(.menu-btn[aria-expanded="true"])::before {
+  opacity: 1;
+  /* Catch the tap that closes the menu so it doesn't also press something on the page */
+  pointer-events: auto;
+}
+
+/* Add to cart: the island swells and shows what was added */
+.island-note {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 8px 0 10px;
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.92);
+  transition: opacity 0.3s var(--ease), transform 0.45s var(--i-spring), visibility 0.3s;
+}
+.island-note .tick {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #5f7f22;
+  color: #fff;
+  font-weight: 800;
+}
+.island-note .txt {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.25;
+}
+.island-note .txt b {
+  display: block;
+  font-size: 14px;
+  color: var(--i-text);
+}
+.island-note .txt small {
+  display: block;
+  overflow: hidden;
+  font-size: 12.5px;
+  color: var(--i-muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.island-note button {
+  flex: none;
+  height: 38px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--i-gold);
+  color: #1a1009;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+}
+.site-header.island-notify .container {
+  width: min(380px, 100%);
+  min-height: 70px;
+  border-radius: 36px;
+}
+@media (min-width: 1024px) {
+  .site-header.island-notify .container {
+    width: min(1140px, 100%);
+  }
+  .island-note {
+    justify-content: center;
+  }
+  .island-note .txt {
+    flex: none;
+    max-width: 420px;
+  }
+}
+.site-header.island-notify .container > :not(.island-note) {
+  opacity: 0;
+  transform: scale(0.94);
+  pointer-events: none;
+}
+.site-header .container > :not(.island-note) {
+  transition: opacity 0.25s var(--ease), transform 0.4s var(--i-spring);
+}
+.site-header.island-notify .island-note {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0.12s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header,
+.site-header * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* One slim bar: the delivery offer leads the scrolling contact strip */
+.utility {
+  position: relative;
+}
+.utility .marquee {
+  padding: 0;
+}
+.utility .announce-item {
+  color: #f6c65a;
+  font-weight: 600;
+}
+.utility::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -7px;
+  height: 14px;
+  background: var(--kolam-rule) repeat-x center / 48px 14px;
+  opacity: 0.8;
+  pointer-events: none;
 }

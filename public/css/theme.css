@@ -140,23 +140,6 @@ h4 {
 .utility a:hover {
   color: #fff;
 }
-.announce {
-  background: var(--amber-50);
-  color: #6b4a0f;
-  border-bottom: 0;
-  position: relative;
-}
-.announce::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -7px;
-  height: 14px;
-  background: var(--kolam-rule) repeat-x center / 48px 14px;
-  opacity: 0.8;
-  pointer-events: none;
-}
 .site-header {
   background: rgba(251, 245, 232, 0.94);
   border-bottom-color: var(--line);
@@ -663,13 +646,6 @@ or its corners show behind the rounded edges */
   color: #6b4a0f;
 }
 
-/* ---------- Motion preferences ---------- */
-@media (prefers-reduced-motion: reduce) {
-  .hero-natural .kolam-bloom {
-    animation: none;
-  }
-}
-
 /* [hidden] must win over display rules above */
 .faq-group[hidden],
 .faq-d[hidden],
@@ -686,13 +662,8 @@ or its corners show behind the rounded edges */
   letter-spacing: 0;
 }
 /* =====================================================================
-   Real photos: hero arch,
-process steps {
-  position: relative;
-  margin: 0;
-  justify-self: center;
-  width: min(420px, 86vw);
-}
+   Real photos: process steps, kitchen note
+   ===================================================================== */
 .ghani-steps.with-photos {
   padding-top: 0;
 }
@@ -1370,12 +1341,6 @@ process steps {
   .section-head h2 {
     font-size: 1.65rem;
   }
-  .hero-natural h1 {
-    font-size: 2.15rem;
-  }
-  .hero-natural .ctas .btn {
-    flex: 1 1 100%;
-  }
   .reach-card {
     padding: 20px 16px;
   }
@@ -1593,16 +1558,6 @@ so it overflowed. */
 }
 .pdp-3d-hint.gone {
   opacity: 0;
-}
-@media (max-width: 959px) {
-  /* On phones the bloom sat right behind the headline: smaller,
-further out {
-    width: 300px;
-    height: 300px;
-    right: -150px;
-    top: -110px;
-    opacity: 0.4;
-  }
 }
 
 /* ---------------- Server-rendered product content (shown before the scripts redraw it) ---------------- */
