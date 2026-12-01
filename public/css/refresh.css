@@ -2061,6 +2061,8 @@ raised button */
   align-self: flex-start;
   align-items: center;
   gap: 0;
+  margin-top: auto;
+  padding: 2px; /* even inset inside the pill (not the 12px top gap the size pills use) */
   border: 1px solid var(--hairline-strong);
   border-radius: 999px;
   background: var(--surface);
@@ -2088,9 +2090,13 @@ raised button */
 .card .sizes.amount output {
   min-width: 52px;
   text-align: center;
-  font-weight: 700;
-  font-size: 13.5px;
+  color: var(--ink);
+  font: 700 13.5px/1 var(--body);
   font-variant-numeric: tabular-nums;
+}
+/* keep a steady gap between the tagline and the stepper when the body has no spare height */
+.card .card-body > .tagline {
+  margin-bottom: 14px;
 }
 .card .price small.in-cart {
   display: block;
@@ -2113,3 +2119,63 @@ raised button */
   min-width: 70px;
   font-variant-numeric: tabular-nums;
 }
+
+/* Footer: an "Our oils" column linking every product */
+@media (min-width: 700px) and (max-width: 999px) {
+  .site-footer .cols { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .site-footer .cols > div:first-child, .site-footer .f-contact { grid-column: 1 / -1; }
+}
+@media (min-width: 1000px) {
+  .site-footer .cols { grid-template-columns: 1.25fr 1.35fr 0.9fr 0.9fr 1.3fr; }
+}
+
+/* Product page: uses, storage and FAQ under the product */
+.pdp-guide {
+  padding-top: 24px;
+}
+.guide-grid {
+  display: grid;
+  gap: 28px;
+  padding: clamp(20px, 3vw, 36px);
+  border: 1px solid var(--hairline);
+  border-radius: 24px;
+  background: var(--surface);
+}
+@media (min-width: 900px) {
+  .guide-grid { grid-template-columns: 1.15fr 1fr; gap: 48px; }
+}
+.guide-main h2 {
+  margin: 6px 0 12px;
+  font-size: clamp(22px, 2.4vw, 30px);
+}
+.guide-grid h3 {
+  margin: 20px 0 8px;
+  font-size: 17px;
+}
+.guide-faq h3 { margin-top: 0; }
+.guide-grid p { color: var(--ink-soft, inherit); line-height: 1.65; }
+.guide-uses {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.guide-uses li {
+  position: relative;
+  padding-left: 22px;
+  line-height: 1.5;
+}
+.guide-uses li::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 0.45em;
+  width: 8px;
+  height: 10px;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  background: #b8862b;
+}
+.guide-names { margin-top: 18px; font-size: 14px; }
+.guide-more { margin-top: 14px; font-size: 14px; }
+.guide-more a { color: #27421f; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }

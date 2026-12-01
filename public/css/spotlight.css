@@ -155,7 +155,9 @@
 .sp-pick,
 .sp-feats,
 .sp-script,
-.sp-secure {
+.sp-secure,
+.sp-card-head,
+.sp-packs {
   display: none;
 }
 
@@ -675,80 +677,157 @@
     color: var(--forest);
   }
 
+  /* Price card: one column with the oil picker under it (same width, same edges) */
+  #spotlight {
+    --rail: 300px; /* width of the right-hand column: price card and oil picker */
+  }
   .sp-card {
     position: absolute;
     right: var(--pad);
-    top: 33%;
-    width: clamp(260px, 22vw, 350px);
+    bottom: calc(3.2% + 76px);
+    width: var(--rail);
     grid-template-columns: 1fr;
     grid-template-areas:
-      "size"
+      "head"
       "price"
+      "packs"
+      "size"
       "add"
       "secure";
-    justify-items: center;
-    gap: 14px;
-    padding: 28px 18px 18px;
-    border: 1px solid rgba(184, 134, 43, 0.35);
-    border-radius: 22px;
-    background: rgba(255, 250, 240, 0.88);
-    box-shadow: 0 0 0 6px rgba(255, 250, 240, 0.35), 0 24px 48px -24px rgba(80, 50, 10, 0.55);
+    justify-items: stretch;
+    gap: 0;
+    padding: 20px;
+    border: 1px solid rgba(184, 134, 43, 0.3);
+    border-radius: 24px;
+    background: linear-gradient(180deg, rgba(255, 252, 245, 0.95), rgba(253, 246, 232, 0.92));
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    box-shadow: inset 0 1px 0 #fff, 0 0 0 6px rgba(255, 250, 240, 0.32), 0 30px 60px -30px rgba(80, 50, 10, 0.55);
   }
+  .sp-card-head {
+    grid-area: head;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px dashed rgba(39, 66, 31, 0.22);
+  }
+  .sp-cname {
+    overflow: hidden;
+    color: #7a5617;
+    font: 700 12px var(--body);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .sp-stock {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+    color: var(--forest);
+    font: 600 12.5px var(--body);
+  }
+  .sp-stock::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #3f8f3a;
+    box-shadow: 0 0 0 3px rgba(63, 143, 58, 0.18);
+  }
+  .sp-stock.out {
+    color: #9a3b2b;
+  }
+  .sp-stock.out::before {
+    background: #c0533c;
+    box-shadow: 0 0 0 3px rgba(192, 83, 60, 0.18);
+  }
+  .sp-price {
+    justify-self: start;
+    margin: 0;
+    font-size: clamp(44px, 3.4vw, 56px);
+    line-height: 1;
+  }
+  .sp-packs {
+    grid-area: packs;
+    display: block;
+    min-height: 1.4em;
+    margin-top: 6px;
+    color: rgba(30, 40, 22, 0.62);
+    font: 500 13px var(--body);
+  }
+  /* Amount stepper sits inside the card as a full-width track */
   .sp-size {
-    position: absolute;
-    top: 0;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    padding: 4px;
-  }
-  .sp-size button {
-    min-height: 36px;
-    padding: 0 16px;
-    font-size: clamp(14px, 1.05vw, 17px);
+    position: static;
+    justify-self: stretch;
+    justify-content: space-between;
+    margin-top: 14px;
+    padding: 5px;
+    transform: none;
+    border: 1px solid rgba(39, 66, 31, 0.14);
+    background: rgba(39, 66, 31, 0.06);
   }
   .sp-size [data-amt] {
-    width: 36px;
-    min-width: 36px;
+    width: 40px;
+    min-width: 40px;
+    min-height: 40px;
     padding: 0;
+    border: 1px solid rgba(39, 66, 31, 0.14);
+    background: #fff;
+    color: var(--forest);
     font-size: 20px;
+    box-shadow: 0 1px 2px rgba(30, 40, 22, 0.08);
+  }
+  .sp-size [data-amt]:hover:not(:disabled) {
+    background: var(--forest);
+    color: var(--cream);
+  }
+  .sp-size [data-amt]:disabled {
+    opacity: 0.4;
+    box-shadow: none;
   }
   .sp-size output {
-    min-width: 84px;
-    font-size: clamp(15px, 1.15vw, 19px);
+    min-width: 0;
+    flex: 1;
+    color: var(--ink);
+    font-size: 18px;
   }
   .sp-size svg {
     width: 14px;
     height: 14px;
   }
-  .sp-price {
-    margin-top: 4px;
-    font-size: clamp(52px, 4.6vw, 80px);
-  }
   .sp-add {
     width: 100%;
-    font-size: clamp(16px, 1.3vw, 21px);
-    min-height: 62px;
+    margin-top: 14px;
+    min-height: 56px;
+    font-size: 17px;
   }
   .sp-secure {
     grid-area: secure;
     display: flex;
     align-items: center;
-    gap: 8px;
-    margin: 0;
-    font-size: 14px;
+    justify-content: center;
+    gap: 7px;
+    margin: 12px 0 0;
+    color: rgba(30, 40, 22, 0.72);
+    font-size: 13px;
     font-weight: 500;
-    color: var(--ink);
   }
   .sp-secure svg {
-    width: 22px;
-    height: 22px;
+    width: 18px;
+    height: 18px;
     color: var(--forest);
   }
-
   .sp-picker {
     position: absolute;
     right: var(--pad);
     bottom: 3.2%;
+    width: var(--rail);
+    box-sizing: border-box;
     padding: 8px 8px 8px 22px;
     box-shadow: 0 16px 30px -16px rgba(28, 50, 22, 0.8);
   }
@@ -763,7 +842,7 @@
   .sp-strip {
     position: absolute;
     left: var(--pad);
-    right: calc(var(--pad) + 310px);
+    right: calc(var(--pad) + var(--rail) + 20px);
     bottom: 1.8%;
     display: flex;
     gap: 0;
@@ -831,15 +910,29 @@
     font-size: clamp(30px, 3vw, 48px);
   }
   .sp-card {
-    top: 22%;
-    gap: 10px;
-    padding: 24px 16px 14px;
+    padding: 16px 18px;
+  }
+  .sp-card-head {
+    margin-bottom: 10px;
+    padding-bottom: 10px;
   }
   .sp-price {
-    font-size: clamp(44px, 3.6vw, 60px);
+    font-size: clamp(40px, 3.2vw, 48px);
+  }
+  .sp-size {
+    margin-top: 10px;
+  }
+  .sp-size [data-amt] {
+    width: 36px;
+    min-width: 36px;
+    min-height: 36px;
   }
   .sp-add {
-    min-height: 52px;
+    margin-top: 10px;
+    min-height: 50px;
+  }
+  .sp-secure {
+    margin-top: 8px;
   }
   .sp-strip {
     padding: 8px;
@@ -903,7 +996,7 @@
 
 /* Switching oils: price and name refresh */
 .sp-card.swap .sp-price,
-.sp-card.swap .sp-size,
+.sp-card.swap .sp-packs,
 .sp-picker.swap b {
   animation: rise-in 0.5s var(--ease);
 }
@@ -923,5 +1016,218 @@ body:has(.spotlight.in-view) .contact-float {
   .spotlight *::before {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* ---------------- Below desktop (phones, tablets, short desktop windows) ----------------
+   The buy area becomes one card, matching the desktop card: oil + stock on top, then
+   price | amount stepper | Add to cart on one aligned row, the picker the same width below. */
+@media (max-width: 1023.98px), (min-width: 1024px) and (max-height: 619.98px) {
+  .sp-card {
+    grid-template-columns: auto auto minmax(0, 1fr);
+    grid-template-areas:
+      "head head head"
+      "price size add"
+      "packs size add";
+    align-items: center;
+    gap: 0 20px;
+    padding: 14px 16px 16px 22px;
+    border: 1px solid rgba(184, 134, 43, 0.3);
+    border-radius: 24px;
+    background: linear-gradient(180deg, rgba(255, 252, 245, 0.95), rgba(253, 246, 232, 0.92));
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    box-shadow: inset 0 1px 0 #fff, 0 24px 48px -28px rgba(80, 50, 10, 0.55);
+  }
+  .sp-card-head {
+    grid-area: head;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px dashed rgba(39, 66, 31, 0.22);
+  }
+  .sp-cname {
+    color: #7a5617;
+    font: 700 12px var(--body);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .sp-stock {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--forest);
+    font: 600 12.5px var(--body);
+  }
+  .sp-stock::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #3f8f3a;
+    box-shadow: 0 0 0 3px rgba(63, 143, 58, 0.18);
+  }
+  .sp-stock.out { color: #9a3b2b; }
+  .sp-stock.out::before { background: #c0533c; box-shadow: 0 0 0 3px rgba(192, 83, 60, 0.18); }
+  .sp-price {
+    align-self: end;
+    font-size: clamp(36px, 5vw, 46px);
+    line-height: 1;
+  }
+  .sp-packs {
+    grid-area: packs;
+    display: block;
+    align-self: start;
+    margin-top: 4px;
+    color: rgba(30, 40, 22, 0.62);
+    font: 500 12.5px var(--body);
+    white-space: nowrap;
+  }
+  .sp-size {
+    align-self: center;
+    padding: 4px;
+    border: 1px solid rgba(39, 66, 31, 0.14);
+    background: rgba(39, 66, 31, 0.06);
+  }
+  .sp-size [data-amt] {
+    width: 38px;
+    min-width: 38px;
+    min-height: 38px;
+    border: 1px solid rgba(39, 66, 31, 0.14);
+    background: #fff;
+    color: var(--forest);
+    font-size: 20px;
+    box-shadow: 0 1px 2px rgba(30, 40, 22, 0.08);
+  }
+  .sp-size [data-amt]:hover:not(:disabled) {
+    background: var(--forest);
+    color: var(--cream);
+  }
+  .sp-size [data-amt]:disabled {
+    opacity: 0.4;
+    box-shadow: none;
+  }
+  .sp-size output {
+    min-width: 76px;
+    color: var(--ink);
+    font-size: 17px;
+  }
+  .sp-add {
+    align-self: center;
+    min-height: 56px;
+  }
+}
+@media (min-width: 900px) and (max-width: 1023.98px), (min-width: 1024px) and (max-height: 619.98px) {
+  .sp-stage {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "intro intro"
+      "visual visual"
+      "card picker";
+    gap: 10px 16px;
+  }
+  .sp-picker {
+    align-self: stretch;
+    min-width: 280px;
+    border-radius: 24px;
+  }
+  .sp-card {
+    grid-template-columns: auto minmax(0, 1fr) auto minmax(220px, 320px);
+    grid-template-areas:
+      "head head head head"
+      "price . size add"
+      "packs . size add";
+  }
+  .sp-add {
+    width: 100%;
+  }
+}
+/* Phones: the same card, compact — label line, price | amount, then Add to Cart */
+@media (max-width: 599.98px) {
+  .sp-card {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "head head"
+      "price size"
+      "add add";
+    gap: 0 10px;
+    padding: 10px 12px 12px 14px;
+    border-radius: 20px;
+  }
+  .sp-card-head {
+    margin-bottom: 4px;
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+  .sp-cname {
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+  }
+  .sp-stock {
+    gap: 5px;
+    font-size: 11.5px;
+  }
+  .sp-stock::before {
+    width: 6px;
+    height: 6px;
+  }
+  .sp-price {
+    align-self: center;
+    font-size: 22px;
+    letter-spacing: -0.01em;
+  }
+  .sp-packs {
+    display: none; /* the button's tooltip still lists the packs */
+  }
+  .sp-size {
+    justify-self: end;
+    padding: 3px;
+  }
+  .sp-size [data-amt] {
+    width: 30px;
+    min-width: 30px;
+    min-height: 30px;
+    font-size: 17px;
+  }
+  .sp-size output {
+    min-width: 52px;
+    font-size: 15px;
+  }
+  .sp-size svg {
+    width: 11px;
+    height: 11px;
+  }
+  .sp-add {
+    width: 100%;
+    margin-top: 10px;
+    min-height: 44px;
+    font-size: 15.5px;
+  }
+  .sp-add svg {
+    width: 19px;
+    height: 19px;
+  }
+  .sp-add .arr {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+  }
+}/* The stock line only speaks up when an oil is sold out */
+.sp-stock:not(.out) {
+  display: none !important;
+}/* The oil's name on the buy card: a clear title, not a tiny label */
+.sp-card .sp-cname {
+  color: var(--forest);
+  font: 700 17px var(--head);
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+@media (min-width: 600px) {
+  .sp-card .sp-cname {
+    font-size: 20px;
   }
 }

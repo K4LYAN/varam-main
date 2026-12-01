@@ -6,7 +6,6 @@
  * content filled in (src/render.js) so every crawler can read them.
  */
 const express = require("express");
-const path = require("path");
 const store = require("../store");
 const render = require("../render");
 const indexnow = require("../indexnow");
@@ -21,7 +20,7 @@ router.get("/js/data.js", (req, res) => {
 
 router.get(["/", "/index.html"], (req, res) => html(res, render.home()));
 router.get(["/shop", "/shop.html"], (req, res) => html(res, render.shop()));
-router.get(["/faq", "/faq.html"], (req, res) => res.sendFile(path.join(__dirname, "..", "..", "public", "faq.html")));
+router.get(["/faq", "/faq.html"], (req, res) => html(res, render.faqPage()));
 
 router.get(["/product/:slug", "/products/:slug"], (req, res, next) => {
   // /products/<slug>.md — the same product as plain Markdown, for AI assistants

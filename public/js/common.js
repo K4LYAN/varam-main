@@ -567,6 +567,7 @@ ${size ? `<text x="120" y="386" text-anchor="middle" font-family="Inter, sans-se
       <div class="cols">
         <div><a class="brand" href="index.html"><img src="img/varam-logo.jpg" alt="" width="44" height="44"><span><b>VARAM&#39;S</b><small>COLD-PRESSED OILS</small></span></a>
           <p class="f-about">Cold-pressed oils, pure ghee and honey from Vijayawada.</p></div>
+        <div><h4>Our oils</h4><ul>${(state.catalog?.products || []).map((p) => `<li><a href="products/${esc(p.slug)}.html">${esc(p.name)}</a></li>`).join("")}</ul></div>
         <div><h4>Shop</h4><ul>${cats}</ul></div>
         <div><h4>Help</h4><ul><li><a href="faq.html">FAQ</a></li><li><a href="index.html#process">Our Process</a></li><li><a href="index.html#store">Visit our store</a></li>${
           s.instagramUrl ? `<li><a href="${esc(s.instagramUrl)}" target="_blank" rel="noopener">Instagram</a></li>` : ""

@@ -15,6 +15,7 @@
 const fs = require("fs");
 const path = require("path");
 const store = require("./store");
+const guides = require("./data/guides");
 
 const PUBLIC = path.join(__dirname, "..", "public");
 const DATA = path.join(__dirname, "data", "store.json");
@@ -94,7 +95,95 @@ function productBlock(p, s) {
     </div>`;
 }
 
-const SKELETON_PDP = /<div class="pdp" id="pdp">\s*<div class="pdp-media skeleton"[^>]*><\/div>\s*<div><div class="skeleton"[^>]*><\/div><\/div>\s*<\/div>/;
+/** Uses, local names, storage and a short FAQ under the product (kept outside #pdp so the page script leaves it alone). */
+function guideBlock(p) {
+  const g = guides[p.slug];
+  if (!g) return "";
+  const isOil = !/ghee|honey/i.test(p.name);
+  return `<section class="section pdp-guide" aria-labelledby="guide-title">
+      <div class="guide-grid">
+        <div class="guide-main">
+          <span class="kicker">Know your ${isOil ? "oil" : esc(p.category?.name?.toLowerCase() || "product")}</span>
+          <h2 id="guide-title">${esc(p.name)}: uses, storage &amp; FAQ</h2>
+          <p>${esc(g.about)}</p>
+          <h3>How families use it</h3>
+          <ul class="guide-uses">${g.uses.map((u) => `<li>${esc(u)}</li>`).join("")}</ul>
+          <h3>Storage</h3>
+          <p>${esc(g.storage)}</p>
+          ${g.localNames?.length ? `<p class="guide-names"><b>Also known as:</b> ${g.localNames.map(esc).join(" · ")}</p>` : ""}
+        </div>
+        <div class="guide-faq">
+          <h3>Questions about ${esc(p.name)}</h3>
+          ${g.faq.map((f) => `<details class="faq-d"><summary>${esc(f.q)}</summary><div class="faq-a">${esc(f.a)}</div></details>`).join("\n          ")}
+          <p class="guide-more">More answers on delivery, payment and pickup in our <a href="faq.html">FAQ</a>.</p>
+        </div>
+      </div>
+    </section>`;
+}
+
+function productFaqLd(p) {
+  const g = guides[p.slug];
+  if (!g?.faq?.length) return null;
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "@id": `${productUrl(p)}#faq`,
+    mainEntity: g.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  };
+}
+
+/** Search-friendly title and description: the product, "buy online", the starting price and the local name. */
+function productMeta(p) {
+  const g = guides[p.slug];
+  const from = inr(fromPrice(p));
+  let title = `${p.name} – Buy Online from ${from} | Varam's`;
+  if (title.length > 62) title = `${p.name} – from ${from} | Varam's`; // keep it within Google's ~60 characters
+  const local = g?.localNames?.[0] && !p.name.includes("(") ? ` (${g.localNames[0]})` : "";
+  const packs = [...p.variants].sort((a, b) => a.price - b.price).map((v) => `${v.sizeLabel} ${inr(v.price)}`).join(", ");
+  const made = /honey/i.test(p.name) ? "natural honey from" : /ghee/i.test(p.name) ? "made the traditional way by" : "wood-pressed & unrefined by";
+  let desc = `${p.name}${local}, ${made} Varam's, Vijayawada. ${packs}. ${p.tagline} Delivered across India.`;
+  if (desc.length > 160) desc = `${p.name}${local}, ${made} Varam's, Vijayawada. ${packs}. Delivered across India.`;
+  return { title, desc };
+}
+
+function setMeta(html, { title, desc }) {
+  const t = esc(title);
+  const d = esc(desc);
+  return html
+    .replace(/<title>[^<]*<\/title>/, () => `<title>${t}</title>`)
+    .replace(/(<meta name="description" content=")[^"]*(">)/, (m, a, b) => a + d + b)
+    .replace(/(<meta property="og:title" content=")[^"]*(">)/, (m, a, b) => a + t + b)
+    .replace(/(<meta property="og:description" content=")[^"]*(">)/, (m, a, b) => a + d + b)
+    .replace(/(<meta name="twitter:title" content=")[^"]*(">)/, (m, a, b) => a + t + b)
+    .replace(/(<meta name="twitter:description" content=")[^"]*(">)/, (m, a, b) => a + d + b);
+}
+
+/**
+ * A plain footer with links to every product, for crawlers that don't run JavaScript.
+ * In the browser common.js redraws #site-footer with the full interactive footer.
+ */
+function footerBlock() {
+  const s = store.settings();
+  const products = store.products();
+  const cats = [...new Map(products.filter((p) => p.category).map((p) => [p.category.slug, p.category])).values()];
+  return `<div id="site-footer"><footer class="site-footer"><div class="container">
+      <div class="cols">
+        <div><a class="brand" href="index.html"><img src="img/varam-logo.jpg" alt="Varam's logo" width="44" height="44"><span><b>VARAM'S</b><small>COLD-PRESSED OILS</small></span></a>
+          <p class="f-about">Cold-pressed oils, pure ghee and honey from Vijayawada.</p></div>
+        <div><h4>Our oils</h4><ul>${products.map((p) => `<li><a href="products/${esc(p.slug)}.html">${esc(p.name)}</a></li>`).join("")}</ul></div>
+        <div><h4>Shop</h4><ul>${cats.map((c) => `<li><a href="shop.html?category=${esc(c.slug)}">${esc(c.name)}</a></li>`).join("")}</ul></div>
+        <div><h4>Help</h4><ul><li><a href="faq.html">FAQ</a></li><li><a href="index.html#process">Our Process</a></li><li><a href="index.html#store">Visit our store</a></li></ul></div>
+        <div class="f-contact"><h4>Contact</h4><ul class="footer-contact">
+          <li><a href="tel:${esc(String(s.storePhone || "07799228444").replace(/[^\d+]/g, ""))}">Call ${esc(s.storePhone || "077992 28444")}</a></li>
+          <li><a href="https://wa.me/${esc(s.whatsappNumber || "919515718720")}">WhatsApp ${esc(s.whatsappPhone || "+91 95157 18720")}</a></li>
+          ${s.emails?.primary ? `<li><a href="mailto:${esc(s.emails.primary)}">${esc(s.emails.primary)}</a></li>` : ""}
+          <li>${esc(s.storeAddress || "BRTS Rd, Vijayawada")}</li></ul></div>
+      </div>
+    </div></footer></div>`;
+}
+const withFooter = (html) => swap(html, '<div id="site-footer"></div>', footerBlock());
+
+const SKELETON_PDP =/<div class="pdp" id="pdp">\s*<div class="pdp-media skeleton"[^>]*><\/div>\s*<div><div class="skeleton"[^>]*><\/div><\/div>\s*<\/div>/;
 const SKELETONS_4 = '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
 const SKELETONS_6 = SKELETONS_4 + '<div class="skeleton"></div><div class="skeleton"></div>';
 
@@ -102,23 +191,30 @@ const SKELETONS_6 = SKELETONS_4 + '<div class="skeleton"></div><div class="skele
 
 function home() {
   const products = store.products();
-  return swap(readPage("index.html"), `<div class="grid" id="product-grid">\n          ${SKELETONS_4}\n        </div>`, `<div class="grid" id="product-grid">${bestsellers(products).map(card).join("")}</div>`);
+  return withFooter(swap(readPage("index.html"), `<div class="grid" id="product-grid">\n          ${SKELETONS_4}\n        </div>`, `<div class="grid" id="product-grid">${bestsellers(products).map(card).join("")}</div>`));
+}
+
+function faqPage() {
+  return withFooter(readPage("faq.html"));
 }
 
 function shop() {
   const products = store.products();
   const html = swap(readPage("shop.html"), `<div class="grid shop-grid" id="shop-grid">\n            ${SKELETONS_6}\n          </div>`, `<div class="grid shop-grid" id="shop-grid">${products.map(card).join("")}</div>`);
-  return html.replace(LD_ITEMLIST, () => ldScript(itemListLd(products)));
+  return withFooter(html.replace(LD_ITEMLIST, () => ldScript(itemListLd(products))));
 }
 
 function product(slug) {
   const p = store.product(slug);
   if (!p) return null;
   let html = readPage(path.join("products", `${slug}.html`));
-  html = html.replace(SKELETON_PDP, () => productBlock(p, store.settings()));
+  html = html.replace(SKELETON_PDP, () => productBlock(p, store.settings()) + "\n    " + guideBlock(p));
   html = swap(html, '<div class="grid" id="related"></div>', `<div class="grid" id="related">${related(store.products(), p).map(card).join("")}</div>`);
+  html = setMeta(html, productMeta(p));
+  html = withFooter(html);
   // Structured data and preview image always match the live prices, stock and label photos
-  html = html.replace(LD_PRODUCT, () => ldScript(productLd(p, store.settings())));
+  const faqLd = productFaqLd(p);
+  html = html.replace(LD_PRODUCT, () => ldScript(productLd(p, store.settings())) + (faqLd ? "\n  " + ldScript(faqLd) : ""));
   if (p.labelFront) html = setPreviewImage(html, abs(p.labelFront));
   // Point AI agents at the plain-Markdown copy of this page
   html = html.replace("</head>", () => `  <link rel="alternate" type="text/markdown" href="${productUrl(p).replace(/\.html$/, ".md")}">\n</head>`);
@@ -280,6 +376,23 @@ function faqs() {
 
 /* ---------------- Plain-text and feed formats for crawlers ---------------- */
 
+function guideMarkdown(p) {
+  const g = guides[p.slug];
+  if (!g) return "";
+  return `
+${g.about}
+${g.localNames?.length ? `\nAlso known as: ${g.localNames.join(", ")}\n` : ""}
+## Uses
+${g.uses.map((u) => `- ${u}`).join("\n")}
+
+## Storage
+${g.storage}
+
+## Questions
+${g.faq.map((f) => `**${f.q}**\n${f.a}`).join("\n\n")}
+`;
+}
+
 function productMarkdown(p, s) {
   const isOil = !/ghee|honey/i.test(p.name);
   return `# ${p.name} — Varam's
@@ -295,7 +408,7 @@ ${productImages(p).map((src, i) => `- ${i ? "Full label (nutrition facts)" : "La
 
 ## About
 ${p.description || p.tagline}
-
+${guideMarkdown(p)}
 ## How to order
 Add to cart on ${productUrl(p)} and send the order on WhatsApp (+${s.whatsappNumber || "919515718720"}), call ${s.storePhone || "077992 28444"}, or email ${s.emails?.primary || "varam@varams.in"}. Free delivery in India above ${inr(s.freeDeliveryThreshold)}, otherwise ${inr(s.deliveryFee)}; free pickup at the Vijayawada store; international orders quoted by email.
 `;
@@ -312,7 +425,7 @@ function llmsFull() {
 
 # Full product details
 
-${products.map((p) => productMarkdown(p, s).replace(/^# /, "## ").replace(/^## (About|How to order)/gm, "### $1")).join("\n")}
+${products.map((p) => productMarkdown(p, s).replace(/^# /, "## ").replace(/^## (About|Uses|Storage|Questions|How to order)/gm, "### $1")).join("\n")}
 ---
 
 # Frequently asked questions
@@ -369,4 +482,4 @@ ${items.join("\n")}
 `;
 }
 
-module.exports = { home, shop, product, sitemap, llmsTxt, llmsFull, productMarkdown, merchantFeed, faqs };
+module.exports = { home, shop, faqPage, product, sitemap, llmsTxt, llmsFull, productMarkdown, merchantFeed, faqs };

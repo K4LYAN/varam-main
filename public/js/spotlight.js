@@ -27,6 +27,7 @@
   const el = {
     bottle: $("#bottle"), svg: $("#bottle-svg"), prop: $("#prop"), propBox: $(".sp-prop"), caption: $("#hero-caption"),
     sizes: $("#sizes"), price: $("#price"), card: $(".sp-card"), add: $("#add"), addLabel: $("#add-label"),
+    cname: $("#cname"), cstock: $("#cstock"), packs: $("#packs"),
     idx: $("#idx"), total: $("#total"), pname: $("#pname"), picker: $(".sp-picker"), announce: $("#announce"),
   };
   const view = { products: [], i: 0, busy: false, amount: 1 }; // amount: litres (or kg) in half steps
@@ -90,6 +91,12 @@
       <output aria-live="polite">${DROP}${plan.label}</output>
       <button type="button" data-amt="1" aria-label="More"${view.amount >= max ? " disabled" : ""}>+</button>`;
     el.price.textContent = V.inr(plan.price);
+    if (el.cname) el.cname.textContent = p.name.replace(/^Cold-Pressed\s+/i, "").replace(/\s*\(.*\)$/, "");
+    if (el.cstock) {
+      el.cstock.textContent = plan.ok ? "In stock" : "Sold out";
+      el.cstock.classList.toggle("out", !plan.ok);
+    }
+    if (el.packs) el.packs.textContent = plan.ok ? plan.packs : "Try a smaller amount";
     el.add.disabled = !plan.ok;
     el.addLabel.textContent = plan.ok ? "Add to Cart" : "Sold out";
     el.add.title = plan.ok ? plan.packs : "";
