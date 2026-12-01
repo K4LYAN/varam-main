@@ -247,6 +247,26 @@ ${size ? `<rect x="56" y="358" width="128" height="22" rx="3" fill="#fffdf8" opa
 ${size ? `<text x="120" y="386" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="8" letter-spacing="1.2" fill="#D97706">${esc(String(size).toUpperCase())}</text>` : ""}`;
   }
 
+  /* What each product is made from: free Unsplash photos used behind its bottle (home hero
+     and product cards). "white" photos were shot on white and blend straight into the
+     page; "blob" photos fill the frame and get a soft round edge. */
+  const INGREDIENTS = {
+    "wood-pressed-groundnut-oil": ["1549978113-29eb25c8177f", "Groundnuts in their shells", "blob"],
+    "wood-pressed-white-sesame-oil": ["1778048840964-d221d23b86ee", "Sesame seeds", "blob"],
+    "wood-pressed-black-sesame-oil": ["1608797179015-0f64ad48744b", "Black sesame seeds", "white"],
+    "wood-pressed-coconut-oil": ["1643171785612-163ed13cf1b4", "A whole and a halved coconut", "white"],
+    "kachi-ghani-mustard-oil": ["1701188543419-f2e932565056", "Mustard seeds with a spoon", "white"],
+    "wood-pressed-sunflower-oil": ["1566669086984-077347c1f4bb", "A sunflower", "blob"],
+    "pure-castor-oil": ["1790546198349-2280fbe58ce5", "Castor plant seed pods", "blob"],
+    "pure-ghee": ["1573812461383-e5f8b759d12e", "A jar of ghee with a spoon", "white"],
+    "pure-honey": ["1623018697148-8350cf18e64e", "Golden honeycomb", "blob"],
+  };
+  function ingredient(slug, width = 700) {
+    const it = INGREDIENTS[slug];
+    if (!it) return null;
+    return { src: `https://images.unsplash.com/photo-${it[0]}?auto=format&fit=crop&w=${width}&q=72`, alt: it[1], kind: it[2] };
+  }
+
   function productVisual(p, size) {
     return p.imageUrl
       ? `<img class="photo" src="${esc(p.imageUrl)}" alt="${esc(p.name)}" loading="lazy">`
@@ -1114,6 +1134,7 @@ ${size ? `<text x="120" y="386" text-anchor="middle" font-family="Inter, sans-se
     addToCart,
     bottleSvg,
     productVisual,
+    ingredient,
     loadCatalog,
     openDrawer,
     closeDrawer,

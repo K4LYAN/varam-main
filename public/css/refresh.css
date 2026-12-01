@@ -96,26 +96,30 @@ h4 {
 /* Section labels: a kumkum bindu and an italic serif line,
 in sentence case,
 instead of tracked-out capitals between diamonds */
+/* Section labels in the hero's eyebrow style: small green capitals between hairlines */
 .kicker {
-  font-family: var(--head);
-  font-style: italic;
-  font-weight: 500;
-  font-size: 17px;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--amber);
-  gap: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--body);
+  font-style: normal;
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #27421f;
 }
-.kicker::before {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  transform: none;
-  background: var(--kumkum);
-  box-shadow: 0 0 0 3px rgba(39, 66, 31, 0.12);
-}
+.kicker::before,
 .kicker::after {
-  display: none;
+  content: "";
+  display: block;
+  width: clamp(28px, 4vw, 56px);
+  height: 1px;
+  border-radius: 0;
+  background: currentColor;
+  box-shadow: none;
+  opacity: 0.45;
+  transform: none;
 }
 .card-cat {
   font-size: 12.5px;
@@ -543,11 +547,7 @@ on light */
 /* Promise strip,
 steps,
 notes and reach cards: tactile surfaces */
-.promises {
-  background: var(--surface);
-  border-color: var(--hairline);
-}
-.promises .ic,
+
 .contact-list .ci {
   background: var(--sage-50);
   color: var(--sage);
@@ -1283,7 +1283,6 @@ raised button */
    search pill and a green cart button. It stays at the top while you
    scroll and turns frosted once the page moves.
    ===================================================================== */
-
 /* The header's wrapper must not box it in, or "sticky" can only stick inside it */
 #site-header {
   display: contents;
@@ -1659,7 +1658,7 @@ raised button */
 
 @media (prefers-reduced-motion: reduce) {
   .site-header,
-  .site-header * {
+.site-header * {
     animation: none !important;
     transition: none !important;
   }
@@ -1686,4 +1685,324 @@ raised button */
 }
 .site-footer .legal {
   border-top-color: rgba(245, 236, 214, 0.14);
+}
+
+/* Wavy section borders in gold with forest beads (the old ones had red dots) */
+:root {
+  --kolam-rule: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='14' viewBox='0 0 48 14'%3E%3Cg fill='none' stroke='%23b8862b' stroke-width='1.1' opacity='.75'%3E%3Cpath d='M0 7 Q6 0 12 7 T24 7 T36 7 T48 7'/%3E%3Cpath d='M0 7 Q6 14 12 7 T24 7 T36 7 T48 7'/%3E%3C/g%3E%3Cg fill='%2327421f'%3E%3Ccircle cx='12' cy='7' r='1.5'/%3E%3Ccircle cx='36' cy='7' r='1.5'/%3E%3C/g%3E%3Cg fill='%23b8862b'%3E%3Ccircle cx='24' cy='7' r='1.3'/%3E%3Ccircle cx='0' cy='7' r='1.3'/%3E%3Ccircle cx='48' cy='7' r='1.3'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Reviews: one confident forest band with the Google rating, not a lone small card */
+#reviews .reviews-summary {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px 36px;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: clamp(26px, 4vw, 46px) clamp(22px, 4.5vw, 60px);
+  border: 0;
+  border-radius: 28px;
+  background:
+    radial-gradient(60% 120% at 100% 0%, rgba(233, 183, 90, 0.22), transparent 60%),
+    #27421f;
+  color: #f6ecd6;
+  box-shadow: 0 30px 60px -30px rgba(28, 50, 22, 0.8);
+}
+#reviews .reviews-summary .score {
+  font-family: var(--head);
+  font-weight: 700;
+  font-size: clamp(60px, 7vw, 100px);
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+  color: #e9b75a;
+}
+#reviews .reviews-summary .stars {
+  gap: 4px;
+}
+#reviews .reviews-summary .stars svg {
+  width: 24px;
+  height: 24px;
+  color: #e9b75a;
+}
+#reviews .reviews-summary .muted {
+  margin-top: 6px;
+  color: rgba(246, 236, 214, 0.82);
+  font-size: 15px !important;
+}
+#reviews .reviews-summary .rs-actions {
+  margin-left: auto;
+  gap: 12px;
+}
+#reviews .reviews-summary .btn-outline {
+  background: transparent;
+  border-color: rgba(246, 236, 214, 0.45);
+  color: #f6ecd6;
+}
+#reviews .reviews-summary .btn-outline:hover {
+  border-color: #f6ecd6;
+  background: rgba(246, 236, 214, 0.08);
+  box-shadow: none;
+}
+#reviews .reviews-summary .btn-primary {
+  background: #e9b75a;
+  color: #1e2816;
+  box-shadow: 0 12px 24px -14px rgba(0, 0, 0, 0.6);
+}
+#reviews .reviews-summary .btn-primary:hover {
+  background: #f1c36c;
+}
+#reviews .reviews-summary :focus-visible {
+  outline-color: #e9b75a;
+}
+@media (max-width: 640px) {
+  #reviews .reviews-summary .rs-actions {
+    margin-left: 0;
+    width: 100%;
+  }
+  #reviews .reviews-summary .rs-actions .btn {
+    flex: 1;
+  }
+}
+
+/* =====================================================================
+   Home sections, second pass
+   ===================================================================== */
+
+/* Calmer rhythm between sections */
+@media (min-width: 768px) {
+  .section {
+    padding: 76px 0;
+  }
+}
+@media (min-width: 1200px) {
+  .section {
+    padding: 88px 0;
+  }
+}
+.section-head {
+  margin-bottom: 36px;
+}
+
+/* How we press: numbered steps joined by a dotted gold line at the numbers */
+#process .container {
+  container-type: inline-size;
+}
+.ghani-steps.with-photos .num {
+  background: #27421f;
+  color: #fbefd4;
+  box-shadow: 0 0 0 5px var(--sand), 0 0 0 6px #b8862b;
+}
+@media (min-width: 860px) {
+  .ghani-steps.with-photos {
+    background: radial-gradient(circle, #b8862b 1.4px, transparent 1.6px) repeat-x;
+    background-size: 12px 6px;
+    /* the photos are 16:10, so the numbers sit at 62.5% of a card's width */
+    background-position: 0 calc((100cqw - 44px) / 3 * 0.625 - 3px);
+  }
+}
+
+/* FAQ: heading and a way to ask on the left, answers on the right */
+.faq-home {
+  display: grid;
+  gap: 28px;
+}
+.faq-aside h2 {
+  margin-top: 10px;
+  font-size: clamp(2rem, 3.6vw, 2.9rem);
+}
+.faq-aside p {
+  max-width: 34ch;
+  margin-top: 12px;
+  color: var(--slate);
+  line-height: 1.6;
+}
+.faq-aside-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+.faq-aside-btns .btn svg,
+.cta-btns .btn svg {
+  width: 18px;
+  height: 18px;
+}
+@media (min-width: 960px) {
+  .faq-home {
+    grid-template-columns: minmax(260px, 0.8fr) 1.4fr;
+    align-items: start;
+    gap: 56px;
+  }
+  .faq-aside {
+    position: sticky;
+    top: 120px;
+  }
+}
+
+/* Closing call to action: one clear next step before the footer */
+.cta-band {
+  padding: 8px 0 clamp(56px, 7vw, 96px);
+}
+.cta-card {
+  display: grid;
+  overflow: hidden;
+  border-radius: 30px;
+  background:
+    radial-gradient(70% 90% at 0% 0%, rgba(233, 183, 90, 0.18), transparent 60%),
+    #27421f;
+  color: #f6ecd6;
+  box-shadow: 0 30px 60px -30px rgba(28, 50, 22, 0.8);
+}
+.cta-copy {
+  padding: clamp(28px, 5vw, 64px);
+}
+.cta-copy .kicker {
+  color: #e9b75a;
+}
+.cta-copy h2 {
+  margin-top: 12px;
+  color: #fffaf0;
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  line-height: 1.08;
+}
+.cta-copy p {
+  max-width: 44ch;
+  margin-top: 14px;
+  color: rgba(246, 236, 214, 0.85);
+  line-height: 1.6;
+}
+.cta-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 26px;
+}
+.cta-btns .cta-shop {
+  background: #e9b75a;
+  color: #1e2816;
+}
+.cta-btns .cta-shop:hover {
+  background: #f1c36c;
+}
+.cta-btns .cta-wa {
+  background: transparent;
+  border-color: rgba(246, 236, 214, 0.5);
+  color: #f6ecd6;
+}
+.cta-btns .cta-wa:hover {
+  border-color: #f6ecd6;
+  background: rgba(246, 236, 214, 0.08);
+}
+.cta-btns .btn:focus-visible {
+  outline-color: #e9b75a;
+}
+.cta-art {
+  margin: 0;
+  aspect-ratio: 16 / 9; /* phones: a wide strip under the text */
+}
+.cta-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+@media (min-width: 860px) {
+  .cta-card {
+    grid-template-columns: 1.25fr 1fr;
+    align-items: stretch;
+  }
+  .cta-art {
+    aspect-ratio: auto;
+    min-height: 100%;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 22%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 22%);
+  }
+}
+
+/* Product cards: what the product is made from, softly around the bottle's base */
+.card-media .card-ing {
+  position: absolute;
+  z-index: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 60%;
+  object-fit: cover;
+  object-position: 50% 60%;
+  mix-blend-mode: multiply;
+  opacity: 0.75;
+  filter: brightness(1.18) contrast(1.12) saturate(1.05);
+  -webkit-mask-image: radial-gradient(70% 75% at 50% 72%, #000 35%, transparent 100%);
+  mask-image: radial-gradient(70% 75% at 50% 72%, #000 35%, transparent 100%);
+  pointer-events: none;
+}
+.card-media .card-ing.blob {
+  opacity: 0.6;
+}
+.card-media .bottle-svg {
+  z-index: 1; /* already absolutely positioned (theme.css); just sit above the photo */
+}
+
+/* Home "Shop by what you cook with": taller, photo-led category tiles */
+#shop .cat-tiles {
+  grid-auto-columns: minmax(150px, 44%);
+  gap: 14px;
+}
+@media (min-width: 640px) {
+  #shop .cat-tiles {
+    grid-auto-columns: minmax(170px, 1fr);
+  }
+}
+@media (min-width: 1100px) {
+  #shop .cat-tiles {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+#shop .cat-tile {
+  aspect-ratio: 3 / 4;
+  border-radius: 20px;
+  box-shadow: 0 18px 34px -22px rgba(40, 30, 10, 0.7);
+}
+#shop .cat-tile::after {
+  background: linear-gradient(180deg, rgba(22, 34, 16, 0) 42%, rgba(22, 34, 16, 0.86) 100%);
+}
+#shop .cat-tile span {
+  left: 14px;
+  right: 14px;
+  bottom: 14px;
+}
+#shop .cat-tile b {
+  font-size: clamp(16px, 1.3vw, 19px);
+}
+#shop .cat-tile small {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 12.5px;
+  opacity: 0.9;
+}
+#shop .cat-tile small::after {
+  content: "→";
+  transition: transform 0.3s var(--ease);
+}
+#shop .cat-tile:hover small::after {
+  transform: translateX(3px);
+}
+
+/* Store section: delivery areas as clean cards, not dashed boxes */
+.reach-areas > div {
+  border: 1px solid rgba(184, 134, 43, 0.25);
+  border-radius: 16px;
+  background: #fffaf0;
+  box-shadow: 0 10px 24px -20px rgba(60, 40, 10, 0.6);
+}
+.reach-areas .flag {
+  background: #27421f;
+  color: #fffaf0;
 }

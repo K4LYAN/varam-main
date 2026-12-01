@@ -41,6 +41,12 @@
     </div>`;
   }
 
+  /** The ingredient photo behind the bottle (decorative: the card already names the product). */
+  function cardIngredient(p) {
+    const it = window.Varam.ingredient && window.Varam.ingredient(p.slug, 480);
+    return it ? `<img class="card-ing ${it.kind}" src="${esc(it.src)}" alt="" aria-hidden="true" loading="lazy" decoding="async" width="480" height="360">` : "";
+  }
+
   function cardHtml(p) {
     const v = pickVariant(p);
     const save = v.mrp > v.price ? Math.round(((v.mrp - v.price) / v.mrp) * 100) : 0;
@@ -49,6 +55,7 @@
       <div class="card-media">
         <div class="badges"><span>${p.badgeText ? `<span class="badge badge-brand">${esc(p.badgeText)}</span>` : ""}</span>${stockBadge(v)}</div>
         <button class="heart" type="button" data-wish="${p.id}" aria-pressed="${window.Varam.Wishlist.has(p.id)}" aria-label="Save ${esc(p.name)} to wishlist">${I.heart}</button>
+        ${cardIngredient(p)}
         ${productVisual(p, v.sizeLabel)}
       </div>
       <div class="card-body">

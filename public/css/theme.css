@@ -206,51 +206,6 @@ h4 {
   opacity: 0.8;
 }
 /* ---------- Promises strip ---------- */
-.promises {
-  background: var(--white);
-  border-bottom: 1px solid var(--line);
-}
-.promises .container {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 18px;
-  padding-top: 22px;
-  padding-bottom: 22px;
-}
-@media (min-width: 900px) {
-  .promises .container {
-    grid-template-columns: repeat(4, 1fr);
-  }
-}
-.promises .container > div {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  font-size: 14px;
-  color: var(--slate);
-}
-.promises b {
-  display: block;
-  font-family: var(--head);
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--ink);
-}
-.promises .ic {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  color: var(--crimson);
-  background: var(--amber-50);
-  border: 1px dashed #d8b46a;
-}
-.promises .ic svg {
-  width: 20px;
-  height: 20px;
-}
 
 /* ---------- Sections ---------- */
 .section-paper {

@@ -73,6 +73,9 @@
           <a class="btn btn-primary" href="https://www.google.com/maps/dir/?api=1&destination=${mapQ}" target="_blank" rel="noopener">${I.nav} Get directions</a>
           ${s.mapsUrl ? `<a class="btn btn-outline" href="${esc(s.mapsUrl)}" target="_blank" rel="noopener">Google Maps</a>` : ""}
         </div></div>`;
+    const wa = (text) => `https://wa.me/${s.whatsappNumber}?text=${encodeURIComponent(text)}`;
+    $("#faq-home-wa").href = wa("Hello Varam! I have a question:");
+    $("#cta-wa").href = wa("Hello Varam! I'd like to order cold-pressed oil.");
     $("#bulk-wa").href = `https://wa.me/${s.whatsappNumber}?text=${encodeURIComponent("Hello Varam! I'd like a quote for a bulk / monthly order:\n\nProducts:\nQuantity:\nDelivery city & country:")}`;
   }
 

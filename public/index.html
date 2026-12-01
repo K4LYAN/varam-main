@@ -87,20 +87,10 @@
       </div>
 
       <ul class="sp-strip">
-        <li><svg viewBox="0 0 40 32" aria-hidden="true"><path d="M3 8h20v14H3zM23 13h7l5 5v4H23zM9 25.5a3 3 0 1 0 0-.01M29 25.5a3 3 0 1 0 0-.01M1 12h7M2 16h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg><span><b>Free Delivery</b><small id="strip-free">on orders above ₹999</small></span></li>
+        <li><svg viewBox="0 0 40 32" aria-hidden="true"><path d="M3 8h20v14H3zM23 13h7l5 5v4H23zM9 25.5a3 3 0 1 0 0-.01M29 25.5a3 3 0 1 0 0-.01M1 12h7M2 16h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg><span><b>Free Delivery</b><small id="strip-free"><span class="sp-long">on orders </span>above ₹999</small></span></li>
         <li><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3l10 4v8c0 6-4.2 11.2-10 13-5.8-1.8-10-7-10-13V7l10-4Z" fill="currentColor"/><path d="M11 16l3.5 3.4L21.5 12" fill="none" stroke="#fffaf0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Trusted Quality</b><small>Since generations</small></span></li>
         <li><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 29V15M16 17c0-6-4-9-11-9 0 6 4 9 11 9Zm0 0c0-6 4-9 11-9 0 6-4 9-11 9ZM11 29h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Support Local</b><small>Vijayawada</small></span></li>
       </ul>
-    </section>
-
-    <!-- Promises -->
-    <section class="promises" aria-label="Why Varam">
-      <div class="container" data-reveal data-stagger="90">
-        <div><span class="ic" data-icon="drop"></span><span><b>Cold-pressed</b>In a wooden ghani</span></div>
-        <div><span class="ic" data-icon="leaf"></span><span><b>Unrefined</b>No bleach, no chemicals</span></div>
-        <div><span class="ic" data-icon="truck"></span><span><b>India &amp; worldwide</b>We ship to your door</span></div>
-        <div><span class="ic" data-icon="store"></span><span><b>Free store pickup</b>BRTS Rd, Vijayawada</span></div>
-      </div>
     </section>
 
     <!-- Shop by category + bestsellers -->
@@ -203,12 +193,37 @@
 
     <!-- FAQ teaser -->
     <section class="section" id="faq" aria-labelledby="faq-title">
-      <div class="container narrow">
-        <div class="section-head center" data-reveal="blur-in">
-          <div><span class="kicker">Questions</span><h2 id="faq-title">Good to know</h2></div>
+      <div class="container faq-home">
+        <div class="faq-aside" data-reveal="fade-up">
+          <span class="kicker">Questions</span>
+          <h2 id="faq-title">Good to know</h2>
+          <p>Quick answers about our oils, ordering and delivery. Still unsure? Ask us on WhatsApp; we reply in English, Telugu and Hindi.</p>
+          <div class="faq-aside-btns">
+            <a class="btn btn-wa" id="faq-home-wa" href="https://wa.me/919515718720" target="_blank" rel="noopener"><span data-icon="wa"></span>Ask on WhatsApp</a>
+            <a class="btn btn-outline" href="faq.html">See all FAQs</a>
+          </div>
         </div>
         <div class="faq-teaser" data-reveal="fade-up"><details class="faq-d" id="q-1" data-cat="Our oils"><summary>What are cold-pressed (wood-pressed) oils?<span class="faq-plus" aria-hidden="true"></span></summary><div class="faq-a"><p>Cold-pressed oils are extracted by slowly crushing seeds without high heat or chemical solvents. We use a traditional wooden ghani — called gaanuga in Telugu and mara chekku in Tamil — which turns slowly so the oil stays cool and keeps its natural aroma, colour and taste. The oil is then left to settle naturally and filtered. It is never refined, bleached or deodorised.</p></div></details><details class="faq-d" id="q-2" data-cat="Ordering"><summary>How do I place an order?<span class="faq-plus" aria-hidden="true"></span></summary><div class="faq-a"><p>Add products to your cart, choose home delivery, store pickup or delivery outside India, and send the order to us on WhatsApp in one tap. You get an order number straight away and we confirm everything in the chat.</p></div></details><details class="faq-d" id="q-3" data-cat="Delivery"><summary>Do you deliver across India?<span class="faq-plus" aria-hidden="true"></span></summary><div class="faq-a"><p>Yes, we accept orders from all over India. Home delivery is free on orders of ₹999 or more; below that a small delivery charge is shown in your cart before you order. Store pickup in Vijayawada is always free.</p></div></details><details class="faq-d" id="q-4" data-cat="Delivery"><summary>Do you ship outside India?<span class="faq-plus" aria-hidden="true"></span></summary><div class="faq-a"><p>Yes — we accept orders from other countries too. Choose “Outside India” in your cart and enter your country and address. International shipping depends on weight and destination, so we confirm the shipping charge with you on WhatsApp before we dispatch. Questions? Write to varam@varams.in.</p></div></details></div>
-        <p class="center" style="margin-top:22px"><a class="btn btn-outline" href="faq.html">See all FAQs</a></p>
+      </div>
+    </section>
+
+    <!-- Closing call to action -->
+    <section class="cta-band" aria-labelledby="cta-title">
+      <div class="container">
+        <div class="cta-card" data-reveal="fade-up">
+          <div class="cta-copy">
+            <span class="kicker">Fresh from the ghani</span>
+            <h2 id="cta-title">Ready for oil that smells like home?</h2>
+            <p>Pick your oils, add them to the cart and send the order on WhatsApp. Free home delivery above ₹999, or free pickup at our Vijayawada store.</p>
+            <div class="cta-btns">
+              <a class="btn cta-shop" href="shop.html">Shop all oils</a>
+              <a class="btn cta-wa" id="cta-wa" href="https://wa.me/919515718720" target="_blank" rel="noopener"><span data-icon="wa"></span>Order on WhatsApp</a>
+            </div>
+          </div>
+          <figure class="cta-art">
+            <img src="https://images.unsplash.com/photo-1768689033119-c3ac1e437d20?auto=format&fit=crop&w=900&h=900&q=72" alt="Fresh oil flowing from the press" loading="lazy" width="900" height="900">
+          </figure>
+        </div>
       </div>
     </section>
   </main>

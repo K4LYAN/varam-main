@@ -12,21 +12,6 @@
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const wait = (ms) => new Promise((r) => setTimeout(r, reduce ? 0 : ms));
 
-  /* What each oil is pressed from: free Unsplash photos. "white" ones were shot on
-     white and blend straight into the parchment; "blob" ones fill the frame and get
-     a soft round edge. */
-  const U = (id, w = 700) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=72`;
-  const PROPS = {
-    "wood-pressed-groundnut-oil": { src: U("1549978113-29eb25c8177f"), alt: "Groundnuts in their shells", kind: "blob" },
-    "wood-pressed-white-sesame-oil": { src: U("1778048840964-d221d23b86ee"), alt: "Sesame seeds", kind: "blob" },
-    "wood-pressed-black-sesame-oil": { src: U("1608797179015-0f64ad48744b"), alt: "Black sesame seeds", kind: "white" },
-    "wood-pressed-coconut-oil": { src: U("1643171785612-163ed13cf1b4"), alt: "A whole and a halved coconut", kind: "white" },
-    "kachi-ghani-mustard-oil": { src: U("1701188543419-f2e932565056"), alt: "Mustard seeds with a spoon", kind: "white" },
-    "wood-pressed-sunflower-oil": { src: U("1566669086984-077347c1f4bb"), alt: "A sunflower", kind: "blob" },
-    "pure-castor-oil": { src: U("1790546198349-2280fbe58ce5"), alt: "Castor plant seed pods", kind: "blob" },
-    "pure-ghee": { src: U("1573812461383-e5f8b759d12e"), alt: "A jar of ghee with a spoon", kind: "white" },
-    "pure-honey": { src: U("1623018697148-8350cf18e64e"), alt: "Golden honeycomb", kind: "blob" },
-  };
   const SHORT = {
     "wood-pressed-groundnut-oil": "Groundnut",
     "wood-pressed-white-sesame-oil": "Sesame",
@@ -109,7 +94,7 @@
     root.style.setProperty("--oil", p.accentColor || "#d7a436");
   }
   function renderProp(p) {
-    const prop = PROPS[p.slug];
+    const prop = V.ingredient(p.slug);
     el.propBox.hidden = !prop;
     if (!prop) return;
     el.propBox.classList.toggle("blob", prop.kind === "blob");
@@ -214,7 +199,7 @@
     await V.ready();
     fitStage();
     const freeAbove = V.state?.settings?.freeDeliveryThreshold;
-    if (freeAbove) $("#strip-free").textContent = `on orders above ${V.inr(freeAbove)}`;
+    if (freeAbove) $("#strip-free").innerHTML = `<span class="sp-long">on orders </span>above ${V.inr(freeAbove)}`;
     const { products } = await V.loadCatalog();
     // Oils first (those with printed labels), then ghee and honey
     view.products = [...products].sort((a, b) => Number(!a.labelFront) - Number(!b.labelFront));
