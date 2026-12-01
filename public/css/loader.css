@@ -1,0 +1,227 @@
+/* =====================================================================
+   Oil-drop loading screen (first page of a visit only — see js/loader.js)
+   A glass drop fills with rolling golden oil while a droplet falls in;
+   when the page is ready the screen lifts away like a curtain.
+   Only transform and opacity animate, so it stays smooth on any phone.
+   ===================================================================== */
+
+.vl {
+  display: none;
+}
+html.vl-loading .vl {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0;
+  background:
+    radial-gradient(60% 45% at 50% 42%, rgba(233, 183, 90, 0.28), transparent 70%),
+    radial-gradient(120% 80% at 50% 110%, rgba(39, 66, 31, 0.1), transparent 60%),
+    #fbf3e3;
+  color: #27421f;
+  transition: transform 0.85s cubic-bezier(0.76, 0, 0.24, 1), border-radius 0.85s cubic-bezier(0.76, 0, 0.24, 1);
+  will-change: transform;
+}
+
+/* ---- The drop ---- */
+.vl-stage {
+  position: relative;
+  width: 124px;
+  transition: transform 0.6s cubic-bezier(0.5, 0, 0.75, 0), opacity 0.45s ease;
+}
+.vl-drop {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  animation: vl-bob 2.6s ease-in-out infinite;
+  filter: drop-shadow(0 18px 22px rgba(120, 78, 12, 0.22));
+}
+.vl-shadow {
+  display: block;
+  width: 70px;
+  height: 10px;
+  margin: 6px auto 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(39, 66, 31, 0.22), transparent);
+  animation: vl-shadow 2.6s ease-in-out infinite;
+}
+
+/* Oil level rises once, then the surface keeps rolling */
+.vl-level {
+  transform: translateY(84px);
+  animation: vl-fill 2.8s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards;
+}
+.vl-wave {
+  animation: vl-wave 2.2s linear infinite;
+}
+.vl-wave-back {
+  animation-duration: 3.4s;
+  animation-direction: reverse;
+}
+.vl-gloss {
+  animation: vl-gloss 2.6s ease-in-out infinite;
+}
+
+/* A droplet keeps falling into the tip */
+.vl-fall {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: vl-fall 1.25s cubic-bezier(0.55, 0, 0.9, 0.4) infinite;
+}
+
+/* ---- Wordmark and progress ---- */
+.vl-brand {
+  margin: 22px 0 0;
+  font: 700 26px/1 "Fraunces", Georgia, serif;
+  letter-spacing: 0.08em;
+  opacity: 0;
+  transform: translateY(8px);
+  animation: vl-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.25s forwards;
+}
+.vl-tag {
+  margin: 8px 0 0;
+  color: #8a6420;
+  font: 600 11.5px/1 "Plus Jakarta Sans", system-ui, sans-serif;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  opacity: 0;
+  transform: translateY(8px);
+  animation: vl-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.4s forwards;
+}
+.vl-bar {
+  position: relative;
+  display: block;
+  width: 132px;
+  height: 3px;
+  margin-top: 22px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: rgba(39, 66, 31, 0.14);
+}
+.vl-bar i {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #b8862b, #e9b75a);
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: vl-progress 4.5s cubic-bezier(0.1, 0.7, 0.3, 1) forwards;
+}
+
+/* ---- Leaving: the bar completes, the drop dips, the screen lifts ---- */
+html.vl-exit .vl-bar i {
+  animation: none;
+  transform: scaleX(1);
+  transition: transform 0.25s ease-out;
+}
+html.vl-exit .vl-stage,
+html.vl-exit .vl-brand,
+html.vl-exit .vl-tag,
+html.vl-exit .vl-bar {
+  opacity: 0;
+  transform: translateY(-28px);
+  transition: transform 0.55s cubic-bezier(0.5, 0, 0.75, 0) 0.12s, opacity 0.4s ease 0.18s;
+}
+html.vl-exit .vl {
+  transform: translateY(-105%);
+  border-radius: 0 0 50% 50% / 0 0 14% 14%;
+  transition-delay: 0.18s;
+}
+
+/* ---- Keyframes ---- */
+@keyframes vl-fill {
+  to {
+    transform: translateY(-22px);
+  }
+}
+@keyframes vl-wave {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-60px);
+  }
+}
+@keyframes vl-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(-1.5deg);
+  }
+}
+@keyframes vl-shadow {
+  0%,
+  100% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scaleX(0.82);
+    opacity: 0.7;
+  }
+}
+@keyframes vl-gloss {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.8;
+  }
+}
+@keyframes vl-fall {
+  0% {
+    transform: translateY(-14px) scaleY(0.7);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  70% {
+    transform: translateY(26px) scaleY(1.25);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(44px) scaleY(0.6);
+    opacity: 0;
+  }
+}
+@keyframes vl-rise {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes vl-progress {
+  to {
+    transform: scaleX(0.88);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vl *,
+  .vl {
+    animation: none !important;
+    transition: opacity 0.2s ease !important;
+  }
+  .vl-level {
+    transform: translateY(-10px);
+  }
+  .vl-brand,
+  .vl-tag {
+    opacity: 1;
+    transform: none;
+  }
+  .vl-fall {
+    display: none;
+  }
+  html.vl-exit .vl {
+    transform: none;
+    opacity: 0;
+  }
+}

@@ -237,6 +237,7 @@
     renderInfo(p);
     renderProp(p);
     renderSvgBottle(p);
+    await window.VaramLoader?.done; // play the intro as the loading screen lifts, not behind it
     root.classList.remove("is-loading");
     root.classList.add("is-intro");
     await wait(900);

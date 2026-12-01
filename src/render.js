@@ -181,7 +181,42 @@ function footerBlock() {
       </div>
     </div></footer></div>`;
 }
-const withFooter = (html) => swap(html, '<div id="site-footer"></div>', footerBlock());
+/* Oil-drop loading screen (public/css/loader.css, public/js/loader.js): the script runs in
+   <head> so it decides before the first paint whether this visit shows it. */
+const LOADER_HEAD = `<link rel="stylesheet" href="/css/loader.css">\n  <script src="/js/loader.js"></script>`;
+const WAVE = (y, dir) => `M-60 ${y} q15 ${dir * 7} 30 0${" t30 0".repeat(9)} V260 H-60 Z`;
+const LOADER_BODY = `<div class="vl" id="vl" role="status" aria-label="Loading Varam's">
+    <div class="vl-stage">
+      <svg class="vl-drop" viewBox="0 -46 120 196" aria-hidden="true">
+        <defs>
+          <clipPath id="vl-clip"><path d="M60 4C60 4 16 60 16 100a44 44 0 0 0 88 0C104 60 60 4 60 4Z"/></clipPath>
+          <linearGradient id="vl-oil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6cf6a"/><stop offset=".5" stop-color="#dfa13a"/><stop offset="1" stop-color="#a8680f"/></linearGradient>
+        </defs>
+        <path class="vl-fall" d="M60 -40c-4 6-6 10-6 13a6 6 0 0 0 12 0c0-3-2-7-6-13Z" fill="url(#vl-oil)"/>
+        <g clip-path="url(#vl-clip)">
+          <rect x="0" y="0" width="120" height="150" fill="#fffaf0"/>
+          <g class="vl-level">
+            <path class="vl-wave vl-wave-back" d="${WAVE(64, 1)}" fill="#e9b75a" opacity=".55"/>
+            <path class="vl-wave" d="${WAVE(70, -1)}" fill="url(#vl-oil)"/>
+          </g>
+          <path class="vl-gloss" d="M33 88c-4 16 0 31 11 40" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+          <circle class="vl-gloss" cx="38" cy="74" r="3" fill="#fff"/>
+        </g>
+        <path d="M60 4C60 4 16 60 16 100a44 44 0 0 0 88 0C104 60 60 4 60 4Z" fill="none" stroke="#27421f" stroke-width="2.6" stroke-linejoin="round"/>
+      </svg>
+      <span class="vl-shadow" aria-hidden="true"></span>
+    </div>
+    <p class="vl-brand">VARAM'S</p>
+    <p class="vl-tag">Cold-pressed, slowly</p>
+    <span class="vl-bar" aria-hidden="true"><i></i></span>
+  </div>`;
+function withLoader(html) {
+  if (html.includes('id="vl"')) return html;
+  html = html.replace(/(<meta name="viewport"[^>]*>)/, (m) => `${m}\n  ${LOADER_HEAD}`);
+  return html.replace(/<body[^>]*>/, (m) => `${m}\n  ${LOADER_BODY}`);
+}
+
+const withFooter = (html) => withLoader(swap(html, '<div id="site-footer"></div>', footerBlock()));
 
 const SKELETON_PDP =/<div class="pdp" id="pdp">\s*<div class="pdp-media skeleton"[^>]*><\/div>\s*<div><div class="skeleton"[^>]*><\/div><\/div>\s*<\/div>/;
 const SKELETONS_4 = '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
