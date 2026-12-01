@@ -26,8 +26,9 @@
   --pad: clamp(16px, 3.2vw, 56px);
   --head: "Fraunces", Georgia, serif;
   --body: "Plus Jakarta Sans", system-ui, sans-serif;
-  --nav-h: 150px;
-  --head-h: 0px;
+  /* Start from the real bar heights (JS re-measures) so the hero doesn't shift as the page loads */
+  --nav-h: 117px;
+  --head-h: 74px;
 
   position: relative;
   overflow: clip;
@@ -1229,5 +1230,10 @@ body:has(.spotlight.in-view) .contact-float {
 @media (min-width: 600px) {
   .sp-card .sp-cname {
     font-size: 20px;
+  }
+}@media (min-width: 1024px) {
+  .spotlight {
+    --nav-h: 147px;
+    --head-h: 104px;
   }
 }

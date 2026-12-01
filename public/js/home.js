@@ -64,8 +64,12 @@
     const s = state.settings;
     if (!s) return;
     const mapQ = encodeURIComponent(`${s.storeName}, ${s.storeAddress}`);
+    // The live Google map (about 1 MB and heavy to scroll past) loads only when asked for
     $("#store-card").innerHTML = `
-      <iframe title="Map showing the Varam store in Vijayawada" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=${mapQ}&z=16&output=embed"></iframe>
+      <div class="map-facade" data-map-src="https://www.google.com/maps?q=${mapQ}&z=16&output=embed">
+        <span class="map-pin" aria-hidden="true">${I.pin}</span>
+        <button class="btn btn-primary btn-sm" type="button" data-load-map>Show map</button>
+      </div>
       <div class="info"><span class="kicker">Varam store</span><h3>Visit us in Vijayawada</h3>
         <div class="row">${I.pin}<span>${esc(s.storeAddress)}</span></div>
         <div class="row">${I.clock}<span>${esc(s.storeHours)}</span></div>
@@ -73,6 +77,14 @@
           <a class="btn btn-primary" href="https://www.google.com/maps/dir/?api=1&destination=${mapQ}" target="_blank" rel="noopener">${I.nav} Get directions</a>
           ${s.mapsUrl ? `<a class="btn btn-outline" href="${esc(s.mapsUrl)}" target="_blank" rel="noopener">Google Maps</a>` : ""}
         </div></div>`;
+    $("#store-card [data-load-map]")?.addEventListener("click", (e) => {
+      const box = e.currentTarget.closest(".map-facade");
+      const frame = document.createElement("iframe");
+      frame.title = "Map showing the Varam store in Vijayawada";
+      frame.referrerPolicy = "no-referrer-when-downgrade";
+      frame.src = box.dataset.mapSrc;
+      box.replaceWith(frame);
+    });
     const wa = (text) => `https://wa.me/${s.whatsappNumber}?text=${encodeURIComponent(text)}`;
     $("#faq-home-wa").href = wa("Hello Varam! I have a question:");
     $("#cta-wa").href = wa("Hello Varam! I'd like to order cold-pressed oil.");

@@ -1287,6 +1287,16 @@ raised button */
 #site-header {
   display: contents;
 }
+/* Until common.js draws the top bar + header, hold their space so the page doesn't jump down */
+#site-header:empty {
+  display: block;
+  height: 117px; /* top bar 43 + header 74 */
+}
+@media (min-width: 1024px) {
+  #site-header:empty {
+    height: 147px; /* top bar 43 + header 104 */
+  }
+}
 
 /* ---- Top bar ---- */
 .utility {
@@ -1380,6 +1390,14 @@ raised button */
   }
   .site-header.is-scrolled .container {
     min-height: 84px;
+  }
+  /* The header slims by 20px once scrolled; the same 20px as margin keeps the content
+     below perfectly still instead of jumping up mid-scroll */
+  .site-header {
+    transition: background-color 0.35s var(--ease), box-shadow 0.35s var(--ease), margin-bottom 0.35s var(--ease);
+  }
+  .site-header.is-scrolled {
+    margin-bottom: 20px;
   }
 }
 
@@ -2179,3 +2197,49 @@ raised button */
 .guide-names { margin-top: 18px; font-size: 14px; }
 .guide-more { margin-top: 14px; font-size: 14px; }
 .guide-more a { color: #27421f; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Store map placeholder: looks like a map, costs nothing; the real map loads on "Show map" */
+.store .map-facade {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 260px;
+  height: 100%;
+  background-color: #ece3cc;
+  background-image:
+    linear-gradient(115deg, transparent 46%, rgba(255, 255, 255, 0.9) 46.5%, rgba(255, 255, 255, 0.9) 49%, transparent 49.5%),
+    linear-gradient(20deg, transparent 60%, rgba(255, 255, 255, 0.75) 60.4%, rgba(255, 255, 255, 0.75) 62%, transparent 62.4%),
+    linear-gradient(rgba(39, 66, 31, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(39, 66, 31, 0.07) 1px, transparent 1px),
+    radial-gradient(circle at 72% 28%, rgba(120, 160, 90, 0.35), transparent 30%),
+    radial-gradient(circle at 20% 78%, rgba(120, 160, 90, 0.3), transparent 26%);
+  background-size: auto, auto, 34px 34px, 34px 34px, auto, auto;
+}
+@media (min-width: 768px) {
+  .store .map-facade {
+    min-height: 320px;
+  }
+}
+.store .map-pin {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  background: #27421f;
+  color: #fffaf0;
+  box-shadow: 0 12px 24px -10px rgba(28, 50, 22, 0.8);
+}
+.store .map-pin svg {
+  width: 24px;
+  height: 24px;
+  transform: rotate(45deg);
+}
+.store iframe {
+  min-height: 260px;
+  height: 100%;
+}

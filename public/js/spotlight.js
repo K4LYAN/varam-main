@@ -166,12 +166,14 @@
     if (e.key === "ArrowLeft") go(-1);
   });
 
-  // Swipe across the bottle on touch screens
+  // Swipe across the picture on touch screens to change oil — but a drag that starts on
+  // the 3D bottle only turns the bottle
   let startX = null;
   const visual = $(".sp-visual");
   visual.addEventListener("pointerdown", (e) => {
-    if (e.pointerType !== "mouse") startX = e.clientX;
+    startX = e.pointerType !== "mouse" && !e.target.closest("canvas, .pdp-3d") ? e.clientX : null;
   });
+  visual.addEventListener("pointercancel", () => (startX = null));
   visual.addEventListener("pointerup", (e) => {
     if (startX === null) return;
     const dx = e.clientX - startX;
