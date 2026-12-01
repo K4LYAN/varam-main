@@ -538,35 +538,8 @@ on light */
 .cat-tiles::-webkit-scrollbar-button {
   display: none;
 }
-
-/* ---------------- Hero ---------------- */
-
-.hero.hero-natural {
-  background:
-    radial-gradient(1100px 520px at 88% 12%, rgba(200, 137, 26, 0.16), transparent 60%),
-    radial-gradient(900px 520px at -5% 105%, rgba(95, 127, 34, 0.14), transparent 60%),
-    var(--alabaster);
-  border-bottom: 1px solid var(--hairline);
-}
-.hero-natural .eyebrow {
-  background: var(--surface);
-  border-color: var(--hairline-strong);
-  font-family: var(--body);
-  font-weight: 500;
-}
-.hero-natural .eyebrow .te,
 .page-hero .eyebrow .te {
   color: var(--kumkum);
-}
-.hero-natural h1 em {
-  color: var(--kumkum);
-}
-.hero-natural .ships {
-  background: var(--sage-50);
-  border-color: rgba(95, 127, 34, 0.2);
-}
-.hero-natural .ships svg {
-  color: var(--sage);
 }
 .page-hero {
   background:
@@ -643,22 +616,8 @@ notes and reach cards: tactile surfaces */
   text-transform: uppercase;
 }
 
-/* ---------------- Cart drawer ---------------- */
+/* Cart drawer: see "Premium cart" at the end of this file */
 
-.drawer {
-  background: var(--alabaster);
-  border-left: 1px solid var(--hairline);
-  box-shadow: -30px 0 60px -30px rgba(43, 26, 16, 0.35);
-  transition: transform 0.5s var(--ease), visibility 0.5s;
-}
-.drawer-head,
-.drawer-foot {
-  border-color: var(--hairline);
-  background: var(--alabaster);
-}
-.line-item {
-  border-color: var(--hairline);
-}
 .sf-backdrop {
   background: rgba(43, 26, 16, 0.38);
   -webkit-backdrop-filter: blur(3px);
@@ -794,7 +753,7 @@ body:has(.sticky-buy.show) .contact-float {
 }
 @media (min-width: 640px) {
   .contact-float .wa-float,
-  .contact-float .call-float {
+.contact-float .call-float {
     width: auto;
     padding: 0 20px 0 16px;
   }
@@ -807,7 +766,523 @@ body:has(.sticky-buy.show) .contact-float {
 }
 @media (prefers-reduced-motion: reduce) {
   .contact-float,
-  .contact-float a {
+.contact-float a {
     transition: none;
+  }
+}
+
+/* =====================================================================
+   Premium cart
+   A dark tamarind glass panel: soft item cards with hairline edges,
+big
+   serif numbers,
+one raised turmeric button for the order. Entrance
+   motion runs once when the cart opens (.drawer.opening,
+set in
+   common.js),
+never on the re-renders that follow each quantity change.
+   ===================================================================== */
+
+.drawer {
+  --c-bg: #160f0a;
+  --c-panel: rgba(255, 240, 214, 0.045);
+  --c-panel-hover: rgba(255, 240, 214, 0.075);
+  --c-edge: rgba(255, 236, 205, 0.09);
+  --c-edge-strong: rgba(255, 236, 205, 0.18);
+  --c-text: #f7ecd8;
+  --c-muted: rgba(247, 236, 216, 0.62);
+  --c-gold: #f0b43c;
+  --c-gold-deep: #d9951c;
+  --c-leaf: #a9c46a;
+
+  width: min(100%, 440px);
+  color: var(--c-text);
+  background:
+    radial-gradient(120% 50% at 100% 0%, rgba(200, 137, 26, 0.2), transparent 60%),
+    radial-gradient(90% 40% at 0% 100%, rgba(142, 43, 27, 0.16), transparent 60%),
+    var(--c-bg);
+  border-left: 1px solid var(--c-edge);
+  box-shadow: -40px 0 80px -30px rgba(0, 0, 0, 0.6);
+  transform: translateX(104%);
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.drawer.open {
+  transform: none;
+}
+.backdrop {
+  background: rgba(14, 9, 5, 0.5);
+  -webkit-backdrop-filter: blur(6px) saturate(120%);
+  backdrop-filter: blur(6px) saturate(120%);
+  transition: opacity 0.45s var(--ease);
+}
+
+.drawer a {
+  color: inherit;
+}
+.drawer .muted,
+.drawer .meta,
+.drawer .wa-hint {
+  color: var(--c-muted);
+}
+
+/* Header */
+.drawer-head {
+  padding: 22px 22px 14px;
+  background: transparent;
+  border-bottom: 1px solid var(--c-edge);
+}
+.drawer-head h2 {
+  font-family: var(--head);
+  font-weight: 600;
+  font-size: 28px;
+  letter-spacing: -0.02em;
+  color: var(--c-text);
+}
+.drawer-head .icon-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--c-edge);
+  background: var(--c-panel);
+  color: var(--c-text);
+  transition: background-color 0.2s var(--ease), transform 0.3s var(--ease);
+}
+.drawer-head .icon-btn:hover {
+  background: var(--c-panel-hover);
+  transform: rotate(90deg);
+}
+
+.drawer-body {
+  padding: 16px 18px 10px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 236, 205, 0.16) transparent;
+}
+
+/* Items: soft cards */
+.drawer .line-item {
+  gap: 14px;
+  margin-bottom: 10px;
+  padding: 12px;
+  border: 1px solid var(--c-edge);
+  border-radius: 18px;
+  background: var(--c-panel);
+  transition: background-color 0.25s var(--ease), border-color 0.25s var(--ease), opacity 0.3s var(--ease), transform 0.35s var(--ease);
+}
+.drawer .line-item:hover {
+  background: var(--c-panel-hover);
+  border-color: var(--c-edge-strong);
+}
+.drawer .line-item.leaving {
+  opacity: 0;
+  transform: translateX(24px) scale(0.98);
+}
+.drawer .line-item .thumb {
+  width: 76px;
+  height: 92px;
+  border: 0;
+  border-radius: 14px;
+  background: radial-gradient(80% 70% at 50% 35%, #fbf1dc 0%, #e9cf9c 100%);
+  overflow: hidden;
+}
+.drawer .line-item b,
+.drawer .line-item a.name b {
+  color: var(--c-text);
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1.3;
+}
+.drawer .line-item a.name:hover b {
+  color: var(--c-gold);
+}
+.drawer .line-item .meta {
+  font-size: 13px;
+}
+.drawer .line-item .mrp {
+  color: rgba(247, 236, 216, 0.4);
+}
+.drawer .line-item .warn {
+  color: #ff9a85;
+}
+.drawer .li-remove {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: var(--c-muted);
+  background: transparent;
+  transition: background-color 0.2s var(--ease), color 0.2s var(--ease);
+}
+.drawer .li-remove:hover {
+  background: rgba(255, 120, 100, 0.12);
+  color: #ffb3a3;
+}
+.drawer .li-total {
+  font-family: var(--head);
+  font-weight: 600;
+  font-size: 19px;
+  letter-spacing: -0.01em;
+  color: var(--c-text);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.drawer .qty {
+  height: 36px;
+  border: 1px solid var(--c-edge-strong);
+  background: rgba(0, 0, 0, 0.22);
+  color: var(--c-text);
+}
+.drawer .qty button {
+  width: 34px;
+  height: 34px;
+  color: var(--c-text);
+}
+.drawer .qty button:hover:not(:disabled) {
+  background: var(--c-panel-hover);
+}
+.drawer .qty span {
+  display: inline-block;
+  min-width: 24px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.drawer .savings {
+  border: 1px solid rgba(169, 196, 106, 0.3);
+  border-radius: 14px;
+  background: rgba(169, 196, 106, 0.1);
+  color: var(--c-leaf);
+}
+
+.drawer .cart-links {
+  margin: 6px 2px 4px;
+}
+.drawer .link-btn {
+  color: var(--c-muted);
+  font-weight: 600;
+  transition: color 0.2s var(--ease);
+}
+.drawer .link-btn:hover {
+  color: var(--c-text);
+}
+
+/* Upsell: small glass tiles */
+.drawer .upsell {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--c-edge);
+}
+.drawer .upsell h3 {
+  font-family: var(--head);
+  font-weight: 600;
+  font-size: 17px;
+  color: var(--c-text);
+}
+.drawer .upsell-item {
+  padding: 10px;
+  border: 1px solid var(--c-edge);
+  border-radius: 16px;
+  background: var(--c-panel);
+  transition: border-color 0.25s var(--ease), transform 0.35s var(--ease);
+}
+.drawer .upsell-item:hover {
+  border-color: var(--c-edge-strong);
+  transform: translateY(-2px);
+}
+.drawer .upsell-item .thumb {
+  border-radius: 12px;
+  background: radial-gradient(80% 70% at 50% 35%, #fbf1dc 0%, #e9cf9c 100%);
+}
+.drawer .upsell-item b {
+  color: var(--c-text);
+}
+.drawer .upsell-item .muted {
+  color: var(--c-muted);
+}
+.drawer .upsell-item button {
+  border: 1px solid rgba(240, 180, 60, 0.45);
+  background: transparent;
+  color: var(--c-gold);
+  border-radius: 999px;
+  transition: background-color 0.2s var(--ease), color 0.2s var(--ease);
+}
+.drawer .upsell-item button:hover {
+  background: var(--c-gold);
+  color: #1a1009;
+}
+
+/* Footer: delivery choice,
+progress,
+totals,
+the order button */
+.drawer-foot {
+  padding: 16px 18px calc(18px + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, rgba(22, 15, 10, 0.7), rgba(22, 15, 10, 0.96));
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-top: 1px solid var(--c-edge);
+}
+.drawer .seg {
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--c-edge);
+  border-radius: 16px;
+  background: rgba(0, 0, 0, 0.25);
+}
+.drawer .seg button {
+  border-radius: 12px;
+  background: transparent;
+  color: var(--c-muted);
+  font-weight: 600;
+  transition: background-color 0.3s var(--ease), color 0.3s var(--ease), box-shadow 0.3s var(--ease);
+}
+.drawer .seg button:hover {
+  color: var(--c-text);
+}
+.drawer .seg button small {
+  color: rgba(247, 236, 216, 0.45);
+}
+.drawer .seg button[aria-pressed="true"] {
+  background: #f7ecd8;
+  color: #1a1009;
+  box-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.6);
+}
+.drawer .seg button[aria-pressed="true"] small {
+  color: rgba(26, 16, 9, 0.6);
+}
+.drawer .progress {
+  color: var(--c-muted);
+}
+.drawer .progress b {
+  color: var(--c-text);
+}
+.drawer .progress .bar {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 236, 205, 0.08);
+  overflow: hidden;
+}
+.drawer .progress .bar i {
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--c-gold-deep), var(--c-gold) 70%, #ffe3a1);
+  box-shadow: 0 0 14px rgba(240, 180, 60, 0.55);
+  transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.drawer .coupon-wrap summary {
+  color: var(--c-gold);
+}
+.drawer .coupon input,
+.drawer .input {
+  border: 1px solid var(--c-edge-strong);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--c-text);
+  transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease), background-color 0.2s var(--ease);
+}
+.drawer .input::placeholder,
+.drawer .coupon input::placeholder {
+  color: rgba(247, 236, 216, 0.38);
+}
+.drawer .coupon input:focus,
+.drawer .input:focus {
+  border-color: var(--c-gold);
+  background: rgba(0, 0, 0, 0.35);
+  box-shadow: 0 0 0 4px rgba(240, 180, 60, 0.18);
+  outline: none;
+}
+.drawer select.input option {
+  background: #1d140d;
+  color: var(--c-text);
+}
+.drawer .field label {
+  color: var(--c-muted);
+  font-weight: 600;
+}
+.drawer .coupon .btn-dark {
+  background: var(--c-text);
+  color: #1a1009;
+}
+.drawer .coupon .btn-outline {
+  background: transparent;
+  border-color: var(--c-edge-strong);
+  color: var(--c-text);
+}
+.drawer .coupon-msg.ok {
+  color: var(--c-leaf);
+}
+.drawer .coupon-msg.err,
+.drawer .form-error {
+  color: #ffab98;
+}
+.drawer .bulk,
+.drawer .intl-note {
+  border: 1px solid var(--c-edge);
+  border-radius: 14px;
+  background: var(--c-panel);
+  color: var(--c-text);
+}
+
+.drawer .totals {
+  gap: 8px;
+  color: var(--c-muted);
+  font-variant-numeric: tabular-nums;
+}
+.drawer .totals div span:last-child {
+  color: var(--c-text);
+}
+.drawer .totals .disc span:last-child {
+  color: var(--c-leaf);
+}
+.drawer .totals .grand {
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--c-edge-strong);
+  align-items: baseline;
+  color: var(--c-text);
+}
+.drawer .totals .grand span:first-child {
+  font-weight: 600;
+}
+.drawer .totals .grand span:last-child {
+  display: inline-block;
+  transform-origin: 100% 60%;
+  font-family: var(--head);
+  font-weight: 600;
+  font-size: 30px;
+  letter-spacing: -0.02em;
+}
+.drawer .totals .grand.bump span:last-child {
+  animation: total-bump 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes total-bump {
+  40% {
+    color: var(--c-gold);
+    transform: scale(1.06);
+  }
+}
+
+/* The one bright,
+raised button */
+.drawer .btn-wa,
+.drawer .empty .btn-primary {
+  position: relative;
+  overflow: hidden;
+  min-height: 54px;
+  border: 0;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #f8c95a 0%, var(--c-gold) 45%, var(--c-gold-deep) 100%);
+  color: #1a1009;
+  font-family: var(--body);
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: 0.005em;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -3px 0 rgba(90, 50, 0, 0.35),
+    0 14px 30px -12px rgba(240, 180, 60, 0.65);
+  transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease), filter 0.2s var(--ease);
+}
+.drawer .btn-wa svg {
+  width: 20px;
+  height: 20px;
+}
+.drawer .btn-wa::after,
+.drawer .empty .btn-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.45) 50%, transparent 65%);
+  transform: translateX(-120%);
+  transition: transform 0.8s var(--ease);
+  pointer-events: none;
+}
+.drawer .btn-wa:hover:not(:disabled),
+.drawer .empty .btn-primary:hover {
+  background: linear-gradient(180deg, #fbd36f 0%, #f3bc4b 45%, #e09e22 100%);
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    inset 0 -3px 0 rgba(90, 50, 0, 0.35),
+    0 20px 38px -14px rgba(240, 180, 60, 0.8);
+}
+.drawer .btn-wa:hover:not(:disabled)::after,
+.drawer .empty .btn-primary:hover::after {
+  transform: translateX(120%);
+}
+.drawer .btn-wa:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    inset 0 -1px 0 rgba(90, 50, 0, 0.35),
+    0 6px 14px -8px rgba(240, 180, 60, 0.6);
+  transition-duration: 0.08s;
+}
+.drawer .btn-wa:disabled {
+  filter: grayscale(0.6) brightness(0.7);
+  opacity: 0.7;
+}
+.drawer :focus-visible {
+  outline: 2px solid var(--c-gold);
+  outline-offset: 3px;
+}
+.drawer .btn-wa:focus-visible,
+.drawer .empty .btn-primary:focus-visible {
+  outline-color: #ffe3a1;
+}
+
+/* Empty cart */
+.drawer .empty {
+  background: transparent;
+  color: var(--c-text);
+}
+.drawer .empty h3 {
+  font-family: var(--head);
+  font-weight: 600;
+  font-size: 24px;
+  color: var(--c-text);
+}
+.drawer .empty-art {
+  background: var(--c-panel);
+  border: 1px solid var(--c-edge);
+  color: var(--c-gold);
+}
+
+/* Entrance: runs once each time the cart opens */
+.drawer.opening .drawer-head,
+.drawer.opening .line-item,
+.drawer.opening .cart-links,
+.drawer.opening .upsell,
+.drawer.opening .empty,
+.drawer.opening .drawer-foot > * {
+  animation: cart-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.drawer.opening .line-item:nth-child(1) { animation-delay: 0.08s; }
+.drawer.opening .line-item:nth-child(2) { animation-delay: 0.13s; }
+.drawer.opening .line-item:nth-child(3) { animation-delay: 0.18s; }
+.drawer.opening .line-item:nth-child(n + 4) { animation-delay: 0.22s; }
+.drawer.opening .cart-links,
+.drawer.opening .upsell { animation-delay: 0.24s; }
+.drawer.opening .drawer-foot > *:nth-child(1) { animation-delay: 0.14s; }
+.drawer.opening .drawer-foot > *:nth-child(2) { animation-delay: 0.18s; }
+.drawer.opening .drawer-foot > *:nth-child(3) { animation-delay: 0.22s; }
+.drawer.opening .drawer-foot > *:nth-child(n + 4) { animation-delay: 0.26s; }
+@keyframes cart-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+.drawer .qty span.bump {
+  animation: qty-bump 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes qty-bump {
+  40% {
+    transform: scale(1.3);
+    color: var(--c-gold);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer,
+.drawer *,
+.drawer *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }

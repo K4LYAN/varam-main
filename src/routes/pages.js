@@ -50,6 +50,12 @@ router.get("/feed.xml", (req, res) => {
 // IndexNow (Bing, Yandex, Seznam, Naver): the key file proves we own the site
 router.get(`/${indexnow.KEY}.txt`, (req, res) => text(res, indexnow.KEY));
 
+// The spotlight is now the home page's hero; keep old links (and ?oil=) working
+router.get(["/spotlight", "/spotlight.html"], (req, res) => {
+  const q = req.originalUrl.indexOf("?");
+  res.redirect(301, "/" + (q >= 0 ? req.originalUrl.slice(q) : ""));
+});
+
 // Store pages that no longer exist
 router.get(/^\/(login|register|account|admin)(\/.*)?$/, (req, res) => res.redirect(301, "/"));
 

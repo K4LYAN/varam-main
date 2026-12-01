@@ -479,12 +479,6 @@ p {
   max-width: 560px;
   color: #fee2e2;
 }
-.hero .ctas {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 28px;
-}
 .hero .facts {
   display: flex;
   flex-wrap: wrap;
@@ -499,7 +493,6 @@ p {
   font-size: 22px;
   color: #fff;
 }
-
 
 /* ---------- Trust strip ---------- */
 .trust {

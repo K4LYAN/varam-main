@@ -222,105 +222,6 @@ h4 {
   margin-top: 4px;
   opacity: 0.8;
 }
-
-/* ---------- Hero ---------- */
-.hero.hero-natural {
-  color: var(--ink);
-  background:
-    radial-gradient(1200px 500px at 85% 20%, rgba(224, 168, 46, 0.18), transparent 60%),
-    radial-gradient(900px 500px at 0% 100%, rgba(142, 43, 27, 0.08), transparent 60%),
-    var(--paper);
-  border-bottom: 1px solid var(--line);
-}
-.hero.hero-natural::after {
-  display: none;
-}
-.hero-natural .kolam-bloom {
-  position: absolute;
-  width: 420px;
-  height: 420px;
-  right: -120px;
-  top: -120px;
-  background: var(--kolam-bloom) no-repeat center / contain;
-  opacity: 0.9;
-  pointer-events: none;
-  animation: kolam-turn 90s linear infinite;
-}
-@keyframes kolam-turn {
-  to {
-    transform: rotate(360deg);
-  }
-}
-.hero-natural .container {
-  padding-top: 56px;
-  padding-bottom: 64px;
-}
-@media (min-width: 960px) {
-  .hero-natural .container {
-    grid-template-columns: 1.05fr 0.95fr;
-    padding-top: 72px;
-    padding-bottom: 80px;
-  }
-}
-.hero-natural .eyebrow {
-  background: var(--white);
-  border: 1px solid var(--line);
-  color: var(--slate);
-  padding: 6px 14px;
-  border-radius: 999px;
-  font-size: 12px;
-}
-.hero-natural .eyebrow .te {
-  color: var(--crimson);
-  font-size: 15px;
-  font-weight: 400;
-}
-.hero-natural h1 {
-  font-size: clamp(2.4rem, 5.2vw, 4.1rem);
-  font-weight: 600;
-  line-height: 1.05;
-  margin-top: 18px;
-  color: var(--ink);
-}
-.hero-natural h1 em {
-  display: block;
-  font-style: italic;
-  font-weight: 500;
-  color: var(--crimson);
-}
-.hero.hero-natural p.lead {
-  margin-top: 18px;
-  font-size: 18px;
-  max-width: 540px;
-  color: var(--slate);
-}
-.hero-natural .ctas {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 28px;
-}
-.hero-natural .ships {
-  margin-top: 26px;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 14px;
-  color: var(--slate);
-  background: var(--leaf-50);
-  border: 1px solid #d6e0b8;
-  padding: 8px 14px;
-  border-radius: 12px;
-}
-.hero-natural .ships > span:last-child b {
-  color: var(--ink);
-}
-.hero-natural .ships svg {
-  width: 18px;
-  height: 18px;
-  color: var(--leaf-600);
-}
-
 /* ---------- Promises strip ---------- */
 .promises {
   background: var(--white);
@@ -786,79 +687,11 @@ or its corners show behind the rounded edges */
 }
 /* =====================================================================
    Real photos: hero arch,
-process steps,
-kitchen note
-   ===================================================================== */
-.hero-photo {
+process steps {
   position: relative;
   margin: 0;
   justify-self: center;
   width: min(420px, 86vw);
-}
-.hero-photo .arch {
-  aspect-ratio: 4 / 5;
-  border-radius: 999px 999px 22px 22px; /* temple-door arch */
-  overflow: hidden;
-  border: 8px solid var(--white);
-  outline: 1px solid var(--line);
-  box-shadow: var(--shadow-lg);
-  background: #d9c19a;
-}
-.hero-photo .arch img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.hero-photo .sprig {
-  position: absolute;
-  width: 120px;
-  color: var(--leaf);
-  left: -34px;
-  bottom: 70px;
-  transform: rotate(-14deg);
-}
-.hero-photo .seal {
-  position: absolute;
-  right: -14px;
-  top: 34px;
-  width: 92px;
-  height: 92px;
-  border-radius: 50%;
-  display: grid;
-  place-content: center;
-  text-align: center;
-  background: var(--crimson);
-  color: #fbe9c9;
-  box-shadow: 0 0 0 4px var(--paper), 0 0 0 5px var(--crimson), var(--shadow);
-  transform: rotate(-10deg);
-}
-.hero-photo .seal b {
-  font-family: var(--head);
-  font-size: 22px;
-  line-height: 1;
-}
-.hero-photo .seal span {
-  font-size: 10px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-.hero-photo figcaption {
-  text-align: center;
-  margin-top: 10px;
-  font-size: 24px;
-  color: var(--slate);
-  transform: rotate(-2deg);
-}
-@media (max-width: 600px) {
-  .hero-photo .seal {
-    width: 74px;
-    height: 74px;
-    right: -4px;
-  }
-  .hero-photo .sprig {
-    left: -14px;
-    width: 92px;
-  }
 }
 .ghani-steps.with-photos {
   padding-top: 0;
@@ -1592,13 +1425,6 @@ kitchen note
 .te {
   white-space: nowrap;
 }
-@media (max-width: 420px) {
-  .hero-natural .eyebrow {
-    border-radius: 14px;
-    flex-wrap: wrap;
-    row-gap: 2px;
-  }
-}
 
 /* width/height attributes reserve space; CSS decides the real size */
 img {
@@ -1768,80 +1594,14 @@ so it overflowed. */
 .pdp-3d-hint.gone {
   opacity: 0;
 }
-
-/* ---------------- Hero: readability and headline motion ---------------- */
-.hero-natural .hero-copy {
-  position: relative;
-  z-index: 1;
-}
-/* Soft paper glow behind the text so the kolam never competes with it */
-.hero-natural .hero-copy::before {
-  content: "";
-  position: absolute;
-  inset: -36px -28px -28px -28px;
-  z-index: -1;
-  background: radial-gradient(closest-side, rgba(255, 250, 240, 0.94), rgba(255, 250, 240, 0.7) 62%, rgba(255, 250, 240, 0));
-  pointer-events: none;
-}
-.hero-natural h1 {
-  color: #22140a;
-  letter-spacing: -0.015em;
-  text-shadow: 0 1px 0 rgba(255, 252, 245, 0.9), 0 0 18px rgba(255, 250, 240, 0.85);
-}
-.hero-natural h1 em {
-  display: block;
-  width: fit-content; /* own line, but only as wide as the words — for the underline */
-  position: relative;
-  color: #8a2414;
-  padding-bottom: 0.1em;
-}
-/* Hand-drawn turmeric brush stroke under "Pressed the Traditional Way" */
-.hero-natural h1 em::after {
-  content: "";
-  position: absolute;
-  left: -0.04em;
-  right: -0.04em;
-  bottom: -0.02em;
-  height: 0.26em;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 24' preserveAspectRatio='none'%3E%3Cpath d='M4 16c60-9 130-12 200-9s128 6 192-2' fill='none' stroke='%23d9a021' stroke-width='7' stroke-linecap='round' opacity='.85'/%3E%3Cpath d='M30 20c70-6 160-7 250-3' fill='none' stroke='%23d9a021' stroke-width='3' stroke-linecap='round' opacity='.45'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
-  transform-origin: left center;
-  transition: transform 1s cubic-bezier(0.65, 0, 0.35, 1);
-}
-.hero-natural h1.is-split:not(.is-drawn) em::after {
-  transform: scaleX(0);
-}
-/* Words are clipped for the rise-in; give italic overhangs and descenders (the y in "Way") room */
-.hero-natural h1 .w {
-  padding: 0.02em 0.06em 0.16em 0;
-  margin: -0.02em 0 -0.16em 0;
-}
-.hero.hero-natural p.lead {
-  color: #43301f;
-  font-size: 18.5px;
-  line-height: 1.65;
-}
-.hero-natural .eyebrow {
-  color: #4a3626;
-  font-weight: 700;
-  box-shadow: 0 6px 18px -12px rgba(90, 50, 20, 0.45);
-}
-.hero-natural .ships {
-  color: #3f4a1c;
-  font-weight: 500;
-}
 @media (max-width: 959px) {
   /* On phones the bloom sat right behind the headline: smaller,
-further out,
-lighter */
-  .hero-natural .kolam-bloom {
+further out {
     width: 300px;
     height: 300px;
     right: -150px;
     top: -110px;
     opacity: 0.4;
-  }
-  .hero.hero-natural p.lead {
-    font-size: 17px;
   }
 }
 

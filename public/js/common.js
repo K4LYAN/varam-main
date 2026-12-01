@@ -578,7 +578,9 @@ ${size ? `<text x="120" y="386" text-anchor="middle" font-family="Inter, sans-se
     drawerStep = "cart";
     backdropEl.classList.remove("hidden");
     requestAnimationFrame(() => backdropEl.classList.add("show"));
-    drawerEl.classList.add("open");
+    drawerEl.classList.add("open", "opening");
+    clearTimeout(drawerEl._openingTimer);
+    drawerEl._openingTimer = setTimeout(() => drawerEl.classList.remove("opening"), 900);
     drawerEl.inert = false;
     drawerEl.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
@@ -702,6 +704,26 @@ ${size ? `<text x="120" y="386" text-anchor="middle" font-family="Inter, sans-se
     drawerEl.innerHTML = `<div class="drawer-head"><h2>${drawerStep === "checkout" ? "Checkout" : `Your cart${count ? ` (${count})` : ""}`}</h2>
       <button class="icon-btn" type="button" data-close aria-label="Close cart">${I.close}</button></div>
       <div class="drawer-body">${body}</div>${foot ? `<div class="drawer-foot">${foot}</div>` : ""}`;
+    highlightChanges(q);
+  }
+
+  /* Small "it changed" cues after a re-render: the total and any quantity that moved */
+  let lastTotal = null;
+  const lastQty = new Map();
+  function highlightChanges(q) {
+    const grand = $(".totals .grand", drawerEl);
+    if (grand && q) {
+      if (lastTotal !== null && lastTotal !== q.total) grand.classList.add("bump");
+      lastTotal = q.total;
+    }
+    $$(".line-item", drawerEl).forEach((row) => {
+      const id = row.dataset.line;
+      const span = $(".qty span", row);
+      if (!span) return;
+      const n = Number(span.textContent);
+      if (lastQty.has(id) && lastQty.get(id) !== n) span.classList.add("bump");
+      lastQty.set(id, n);
+    });
   }
 
   /** "You may also like": featured, in-stock products that aren't in the cart yet. */
