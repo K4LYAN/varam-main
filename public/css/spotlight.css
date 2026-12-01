@@ -269,18 +269,68 @@
   grid-area: size;
   justify-self: start;
   display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 12px;
+  gap: 2px;
+  padding: 3px;
   border-radius: 999px;
   background: var(--forest);
+  white-space: nowrap;
+}
+.sp-size button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
   color: var(--cream);
-  font-size: 13px;
-  font-weight: 600;
+  font: 600 13px var(--body);
+  cursor: pointer;
+  transition: background-color 0.25s var(--ease), color 0.25s var(--ease);
+}
+.sp-size button:hover:not([aria-checked="true"]) {
+  background: rgba(255, 250, 240, 0.12);
+}
+.sp-size button[aria-checked="true"] {
+  background: var(--cream);
+  color: var(--forest);
+}
+.sp-size button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 .sp-size svg {
-  width: 13px;
-  height: 13px;
+  width: 12px;
+  height: 12px;
+  color: var(--gold);
+}
+.sp-size button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
+/* Amount stepper: − 1.5 L + */
+.sp-size {
+  align-items: center;
+}
+.sp-size [data-amt] {
+  justify-content: center;
+  width: 30px;
+  min-width: 30px;
+  padding: 0;
+  font-size: 18px;
+  line-height: 1;
+}
+.sp-size output {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 64px;
+  justify-content: center;
+  padding: 0 6px;
+  color: var(--cream);
+  font: 700 14px var(--body);
+  font-variant-numeric: tabular-nums;
 }
 .sp-price {
   grid-area: price;
@@ -312,6 +362,19 @@
   width: 22px;
   height: 22px;
   flex: none;
+}
+.sp-add {
+  white-space: nowrap;
+}
+@media (max-width: 430px) {
+  .sp-add {
+    gap: 8px;
+    padding: 0 16px;
+    font-size: 16px;
+  }
+  .sp-add .arr {
+    display: none; /* phones: room for "Add to Cart" on one line */
+  }
 }
 .sp-add .arr {
   width: 18px;
@@ -636,12 +699,26 @@
     top: 0;
     left: 50%;
     transform: translate(-50%, -50%);
-    padding: 7px 18px;
-    font-size: clamp(15px, 1.2vw, 20px);
+    padding: 4px;
+  }
+  .sp-size button {
+    min-height: 36px;
+    padding: 0 16px;
+    font-size: clamp(14px, 1.05vw, 17px);
+  }
+  .sp-size [data-amt] {
+    width: 36px;
+    min-width: 36px;
+    padding: 0;
+    font-size: 20px;
+  }
+  .sp-size output {
+    min-width: 84px;
+    font-size: clamp(15px, 1.15vw, 19px);
   }
   .sp-size svg {
-    width: 16px;
-    height: 16px;
+    width: 14px;
+    height: 14px;
   }
   .sp-price {
     margin-top: 4px;

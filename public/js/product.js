@@ -1,14 +1,15 @@
 /* Varam — product details page */
 (function () {
   "use strict";
-  const { $, $$, api, esc, inr, I, toast, productVisual, state, openDrawer, Wishlist, addToCart } = window.Varam;
+  const V = window.Varam;
+  const { $, $$, api, esc, inr, I, toast, productVisual, state, openDrawer, Wishlist, addToCart } = V;
   const M = window.VaramMotion;
   const slug = new URLSearchParams(location.search).get("p") || decodeURIComponent(location.pathname.split("/").filter(Boolean).pop() || "").replace(/\.html$/, "");
 
   let product;
   let related = [];
   let variant;
-  let qty = 1;
+  let amount = 1; // litres (or kg) in half steps; made of the real packs when added
 
   const stockText = (v) =>
     v.stockStatus === "out"
@@ -17,10 +18,10 @@
         ? `<span class="badge badge-low"><i class="dot"></i>Only ${v.stockQty} left</span>`
         : '<span class="badge badge-in"><i class="dot"></i>In stock</span>';
 
-  function priceHtml(v) {
-    const save = v.mrp > v.price ? Math.round(((v.mrp - v.price) / v.mrp) * 100) : 0;
-    return `<b>${inr(v.price * qty)}</b>${v.mrp > v.price ? `<s>${inr(v.mrp * qty)}</s><span class="badge badge-in">${save}% off</span>` : ""}
-      <span class="per">${qty > 1 ? `${qty} × ${inr(v.price)} · ` : ""}${esc(v.sizeLabel)}</span>`;
+  function priceHtml() {
+    const plan = V.amountPlan(product, amount);
+    return `<b>${inr(plan.price)}</b>
+      <span class="per">${esc(plan.label)}${plan.lines.length ? ` · ${esc(plan.packs)}` : ""}</span>`;
   }
 
   function render() {
@@ -41,19 +42,12 @@
         <h1>${esc(product.name)}</h1>
         ${product.reviewCount > 0 ? `<div class="stars" style="margin-top:8px">${I.star.repeat(Math.round(product.rating))}<b>${product.rating.toFixed(1)}</b> (${product.reviewCount} reviews)</div>` : ""}
         <p class="lead">${esc(product.tagline)}</p>
-        <div class="price-big" id="price" aria-live="polite">${priceHtml(variant)}</div>
+        <div class="price-big" id="price" aria-live="polite">${priceHtml()}</div>
         <div style="margin-top:10px" id="stock">${stockText(variant)}</div>
 
-        <div style="margin-top:22px"><span class="label">Pack size</span>
-          <div class="sizes" role="radiogroup" aria-label="Pack size">
-            ${product.variants
-              .map((x) => `<button type="button" class="size${x.stockQty <= 0 ? " out" : ""}" role="radio" aria-checked="${x.id === variant.id}" data-size="${x.id}">${esc(x.sizeLabel)} · ${inr(x.price)}</button>`)
-              .join("")}
-          </div></div>
-
         <div class="buy-row">
-          <div class="qty lg" role="group" aria-label="Quantity">
-            <button type="button" data-q="-1" aria-label="Decrease quantity">−</button><span id="qty">${qty}</span><button type="button" data-q="1" aria-label="Increase quantity">+</button>
+          <div class="qty lg amount" role="group" aria-label="Amount">
+            <button type="button" data-amt="-1" aria-label="Less">−</button><span id="amount" aria-live="polite"></span><button type="button" data-amt="1" aria-label="More">+</button>
           </div>
           <button class="btn btn-primary shine" type="button" id="add" data-magnetic="0.15">${I.plus} Add to cart</button>
           <button class="btn btn-dark" type="button" id="buy">Buy now</button>
@@ -106,27 +100,28 @@
 
   function updateLive() {
     const s = state.settings || {};
-    $("#price").innerHTML = priceHtml(variant);
+    const plan = V.amountPlan(product, amount);
+    const step = V.amountStep(product);
+    $("#price").innerHTML = priceHtml();
     $("#stock").innerHTML = stockText(variant);
     const sku = $("#sku");
-    if (sku) sku.textContent = variant.sku;
-    $("#qty").textContent = String(qty);
-    const out = variant.stockQty <= 0;
-    $("#add").disabled = out;
-    $("#buy").disabled = out;
-    $("#add").innerHTML = out ? "Out of stock" : `${I.plus} Add to cart`;
-    $('[data-q="-1"]').disabled = qty <= 1;
-    $('[data-q="1"]').disabled = qty >= Math.min(50, variant.stockQty || 1);
-    $$("[data-size]").forEach((b) => b.setAttribute("aria-checked", String(Number(b.dataset.size) === variant.id)));
-    const text = `Hello Varam! I'd like to ask about ${product.name} (${variant.sizeLabel}, ${inr(variant.price)}).`;
+    if (sku) sku.textContent = product.variants.map((x) => x.sku).join(", ");
+    $("#amount").textContent = plan.label;
+    $("#add").disabled = !plan.ok;
+    $("#buy").disabled = !plan.ok;
+    $("#add").innerHTML = plan.ok ? `${I.plus} Add to cart` : "Out of stock";
+    $('[data-amt="-1"]').disabled = amount <= step;
+    $('[data-amt="1"]').disabled = amount >= V.amountMax(product);
+    const text = `Hello Varam! I'd like to ask about ${product.name} (${plan.label}, ${inr(plan.price)}).`;
     $("#wa-enquire").href = `https://wa.me/${s.whatsappNumber || "919515718720"}?text=${encodeURIComponent(text)}`;
     renderSticky();
   }
 
   function renderSticky() {
     const bar = $("#sticky-buy");
-    bar.innerHTML = `<div class="info"><b>${esc(product.name)}</b><span class="muted">${esc(variant.sizeLabel)} · ${inr(variant.price)}</span></div>
-      <button class="btn btn-primary" type="button" data-sticky-add ${variant.stockQty <= 0 ? "disabled" : ""}>Add to cart</button>`;
+    const plan = V.amountPlan(product, amount);
+    bar.innerHTML = `<div class="info"><b>${esc(product.name)}</b><span class="muted">${esc(plan.label)} · ${inr(plan.price)}</span></div>
+      <button class="btn btn-primary" type="button" data-sticky-add ${plan.ok ? "" : "disabled"}>Add to cart</button>`;
   }
 
   function wireTabs() {
@@ -163,26 +158,17 @@
   /* ---------------- Events ---------------- */
 
   document.addEventListener("click", async (e) => {
-    const size = e.target.closest("[data-size]");
-    if (size) {
-      variant = product.variants.find((x) => x.id === Number(size.dataset.size));
-      qty = Math.min(qty, Math.max(1, variant.stockQty));
-      $("#pdp-visual").innerHTML = productVisual(product, variant.sizeLabel);
-      M?.animate($("#pdp-visual svg, #pdp-visual img"), [{ opacity: 0, transform: "translateY(18px) scale(0.96)" }, { opacity: 1, transform: "none" }], { duration: 500, easing: M.spring });
+    const amt = e.target.closest("[data-amt]");
+    if (amt) {
+      const step = V.amountStep(product);
+      amount = Math.min(V.amountMax(product), Math.max(step, amount + Number(amt.dataset.amt) * step));
       updateLive();
-      history.replaceState(null, "", `${location.pathname}?size=${variant.id}`);
-      return;
-    }
-    const q = e.target.closest("[data-q]");
-    if (q) {
-      qty = Math.max(1, Math.min(Math.min(50, variant.stockQty || 1), qty + Number(q.dataset.q)));
-      updateLive();
-      M?.animate($("#qty"), [{ transform: "scale(1.4)" }, { transform: "scale(1)" }], { duration: 300, fill: "none" });
+      M?.animate($("#amount"), [{ transform: "scale(1.25)" }, { transform: "scale(1)" }], { duration: 300, fill: "none" });
       return;
     }
     if (e.target.closest("#add") || e.target.closest("[data-sticky-add]")) {
       try {
-        await addToCart(variant.id, qty, $("#pdp-visual svg, #pdp-visual img"), `${product.name} (${variant.sizeLabel}) × ${qty}`);
+        await V.addAmount(product, amount, $("#pdp-visual svg, #pdp-visual img"));
       } catch (err) {
         toast(err.message, { error: true });
       }
@@ -190,7 +176,7 @@
     }
     if (e.target.closest("#buy")) {
       try {
-        await window.Varam.Cart.add(variant.id, qty);
+        await V.addAmount(product, amount);
         openDrawer();
       } catch (err) {
         toast(err.message, { error: true });

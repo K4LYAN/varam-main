@@ -26,12 +26,14 @@
 
   const el = {
     bottle: $("#bottle"), svg: $("#bottle-svg"), prop: $("#prop"), propBox: $(".sp-prop"), caption: $("#hero-caption"),
-    size: $("#size"), price: $("#price"), card: $(".sp-card"), add: $("#add"), addLabel: $("#add-label"),
+    sizes: $("#sizes"), price: $("#price"), card: $(".sp-card"), add: $("#add"), addLabel: $("#add-label"),
     idx: $("#idx"), total: $("#total"), pname: $("#pname"), picker: $(".sp-picker"), announce: $("#announce"),
   };
-  const view = { products: [], i: 0, busy: false };
+  const view = { products: [], i: 0, busy: false, amount: 1 }; // amount: litres (or kg) in half steps
   const product = () => view.products[view.i];
+  // The pack shown on the drawn bottle: the 1-litre (1 kg) one when there is one
   const variantOf = (p) => p.variants.find((v) => v.stockQty > 0) || p.variants[0];
+  const DROP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c4 5.5 6 8.6 6 11.5a6 6 0 0 1-12 0C6 11.6 8 8.5 12 3Z" fill="currentColor"/></svg>';
   const pad = (n) => String(n).padStart(2, "0");
   const restart = (node, cls) => {
     node.classList.remove(cls);
@@ -81,17 +83,21 @@
   /* ---------- Render one oil ---------- */
 
   function renderInfo(p) {
-    const v = variantOf(p);
-    el.size.textContent = v.sizeLabel;
-    el.price.textContent = V.inr(v.price);
-    el.add.disabled = v.stockQty <= 0;
-    el.addLabel.textContent = v.stockQty > 0 ? "Add to Cart" : "Sold out";
+    const plan = V.amountPlan(p, view.amount);
+    const step = V.amountStep(p);
+    const max = V.amountMax(p);
+    el.sizes.innerHTML = `<button type="button" data-amt="-1" aria-label="Less"${view.amount <= step ? " disabled" : ""}>−</button>
+      <output aria-live="polite">${DROP}${plan.label}</output>
+      <button type="button" data-amt="1" aria-label="More"${view.amount >= max ? " disabled" : ""}>+</button>`;
+    el.price.textContent = V.inr(plan.price);
+    el.add.disabled = !plan.ok;
+    el.addLabel.textContent = plan.ok ? "Add to Cart" : "Sold out";
+    el.add.title = plan.ok ? plan.packs : "";
     el.idx.textContent = pad(view.i + 1);
     el.total.textContent = pad(view.products.length);
     el.pname.textContent = SHORT[p.slug] || p.name;
-    el.caption.textContent = `${p.name}, ${v.sizeLabel}`;
-    el.announce.textContent = `${p.name}, ${V.inr(v.price)} for ${v.sizeLabel}`;
-    root.style.setProperty("--oil", p.accentColor || "#d7a436");
+    el.caption.textContent = `${p.name}, ${plan.label}`;
+    el.announce.textContent = `${p.name}, ${plan.label} for ${V.inr(plan.price)}`;
   }
   function renderProp(p) {
     const prop = V.ingredient(p.slug);
@@ -112,6 +118,7 @@
     view.busy = true;
     const n = view.products.length;
     view.i = (view.i + step + n) % n;
+    view.amount = 1;
     const p = product();
 
     el.propBox.classList.add("swap");
@@ -131,6 +138,17 @@
     view.busy = false;
   }
 
+  // − / + change the amount by half a litre (or half a kilo)
+  el.sizes.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-amt]");
+    if (!b || b.disabled) return;
+    const p = product();
+    const step = V.amountStep(p);
+    view.amount = Math.min(V.amountMax(p), Math.max(step, view.amount + Number(b.dataset.amt) * step));
+    renderInfo(p);
+    restart(el.card, "swap");
+    el.sizes.querySelector(`[data-amt="${b.dataset.amt}"]:not(:disabled)`)?.focus();
+  });
   $("#prev").addEventListener("click", () => go(-1));
   $("#next").addEventListener("click", () => go(1));
   document.addEventListener("keydown", (e) => {
@@ -156,10 +174,9 @@
 
   el.add.addEventListener("click", async () => {
     const p = product();
-    const v = variantOf(p);
     el.add.disabled = true;
     try {
-      await V.addToCart(v.id, 1, el.svg.querySelector("svg"), `${p.name} (${v.sizeLabel})`);
+      await V.addAmount(p, view.amount, el.svg.querySelector("svg"));
       el.add.classList.add("added");
       el.addLabel.textContent = "Added";
       setTimeout(() => {

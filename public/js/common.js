@@ -1071,6 +1071,72 @@ ${size ? `<text x="120" y="386" text-anchor="middle" font-family="Inter, sans-se
     if (label && !islandNotify(label)) toast(`${label} added to cart`, { action: { label: "View cart", onClick: openDrawer } });
   }
 
+  /* ---------------- Amounts in half steps ----------------
+     Customers choose an amount (0.5, 1, 1.5, 2 … litres, or kg for honey) instead of a pack
+     and a count. Each amount is made of the real packs, so stock, prices and the WhatsApp
+     order stay exact: 1.5 L = 1 × 1 Litre + 1 × 500 ml. */
+
+  /** How much one pack holds, in litres or kg ("500 ml" → 0.5, "1 Kg" → 1). */
+  function packSize(v) {
+    const m = String(v.sizeLabel || "").match(/([\d.]+)\s*(ml|litres?|liters?|l|kg|g)\b/i);
+    if (!m) return null;
+    const n = parseFloat(m[1]);
+    return /^(ml|g)$/i.test(m[2]) ? n / 1000 : n;
+  }
+  const amountUnit = (p) => (p.variants.some((v) => /\b(kg|g)\b/i.test(v.sizeLabel)) ? "kg" : "L");
+  function formatAmount(n, unit) {
+    return `${Number.isInteger(n) ? n : n.toFixed(1)} ${unit}`;
+  }
+  /** Smallest step a product can be bought in (0.5 when it has a half pack). */
+  function amountStep(p) {
+    return p.variants.some((v) => packSize(v) === 0.5 && v.stockQty > 0) ? 0.5 : 1;
+  }
+  /** The packs, price and label for an amount of a product. */
+  function amountPlan(p, amount) {
+    const unit = amountUnit(p);
+    const big = p.variants.find((v) => packSize(v) === 1 && v.stockQty > 0);
+    const small = p.variants.find((v) => packSize(v) === 0.5 && v.stockQty > 0);
+    const whole = Math.floor(amount + 1e-9);
+    const half = amount - whole > 0.25 ? 1 : 0;
+    const counts = new Map();
+    const take = (v, q) => q > 0 && counts.set(v, (counts.get(v) || 0) + q);
+    if (whole) big ? take(big, whole) : small && take(small, whole * 2);
+    if (half && small) take(small, 1);
+    const lines = [...counts].map(([variant, qty]) => ({ variant, qty }));
+    const total = lines.reduce((sum, l) => sum + (packSize(l.variant) || 0) * l.qty, 0);
+    const fits = lines.every((l) => l.qty <= l.variant.stockQty);
+    return {
+      amount: total,
+      unit,
+      label: formatAmount(total, unit),
+      lines,
+      price: lines.reduce((sum, l) => sum + l.variant.price * l.qty, 0),
+      packs: lines.map((l) => `${l.qty} × ${l.variant.sizeLabel}`).join(" + "),
+      ok: lines.length > 0 && Math.abs(total - amount) < 0.01 && fits,
+    };
+  }
+  /** The largest amount that stock allows (capped at 20). */
+  function amountMax(p) {
+    const step = amountStep(p);
+    let a = step;
+    while (a + step <= 20 && amountPlan(p, a + step).ok) a += step;
+    return a;
+  }
+  /** How much of a product is already in the cart, as an amount. */
+  function amountInCart(p) {
+    return p.variants.reduce((sum, v) => sum + (packSize(v) || 0) * (Cart.items.find((i) => i.variantId === v.id)?.quantity || 0), 0);
+  }
+  /** Add an amount of a product: every pack it needs, one confirmation. */
+  async function addAmount(p, amount, fromEl) {
+    const plan = amountPlan(p, amount);
+    if (!plan.ok) throw new Error("That amount isn't available right now. Try a smaller amount.");
+    if (fromEl && window.VaramMotion) window.VaramMotion.flyToCart(fromEl);
+    for (const l of plan.lines) await Cart.add(l.variant.id, l.qty);
+    const label = `${p.name} · ${plan.label}`;
+    if (!islandNotify(label)) toast(`${label} added to cart`, { action: { label: "View cart", onClick: openDrawer } });
+    return plan;
+  }
+
   /** The header island swells for a moment to show what was just added. Returns false if there is no island. */
   let islandTimer = 0;
   function islandNotify(label) {
@@ -1132,6 +1198,12 @@ ${size ? `<text x="120" y="386" text-anchor="middle" font-family="Inter, sans-se
     Cart,
     Wishlist,
     addToCart,
+    addAmount,
+    amountPlan,
+    amountStep,
+    amountMax,
+    amountInCart,
+    formatAmount,
     bottleSvg,
     productVisual,
     ingredient,

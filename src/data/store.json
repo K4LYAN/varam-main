@@ -26,6 +26,15 @@
             "mrp": 370,
             "stockQty": 50,
             "stockStatus": "in"
+          },
+          {
+            "id": 10,
+            "sizeLabel": "500 ml",
+            "sku": "VRM-GN-500ML",
+            "price": 195,
+            "mrp": 195,
+            "stockQty": 50,
+            "stockStatus": "in"
           }
         ],
         "labelFront": "img/labels/wood-pressed-groundnut-oil-front.jpg",
@@ -54,6 +63,15 @@
             "sku": "VRM-WS-1LITRE",
             "price": 550,
             "mrp": 550,
+            "stockQty": 50,
+            "stockStatus": "in"
+          },
+          {
+            "id": 11,
+            "sizeLabel": "500 ml",
+            "sku": "VRM-WS-500ML",
+            "price": 285,
+            "mrp": 285,
             "stockQty": 50,
             "stockStatus": "in"
           }
@@ -86,6 +104,15 @@
             "mrp": 700,
             "stockQty": 50,
             "stockStatus": "in"
+          },
+          {
+            "id": 12,
+            "sizeLabel": "500 ml",
+            "sku": "VRM-CO-500ML",
+            "price": 360,
+            "mrp": 360,
+            "stockQty": 50,
+            "stockStatus": "in"
           }
         ],
         "labelFront": "img/labels/wood-pressed-coconut-oil-front.jpg",
@@ -114,6 +141,15 @@
             "sku": "VRM-MU-1LITRE",
             "price": 480,
             "mrp": 480,
+            "stockQty": 50,
+            "stockStatus": "in"
+          },
+          {
+            "id": 13,
+            "sizeLabel": "500 ml",
+            "sku": "VRM-MU-500ML",
+            "price": 250,
+            "mrp": 250,
             "stockQty": 50,
             "stockStatus": "in"
           }
@@ -146,6 +182,15 @@
             "mrp": 800,
             "stockQty": 50,
             "stockStatus": "in"
+          },
+          {
+            "id": 14,
+            "sizeLabel": "500 ml",
+            "sku": "VRM-GH-500ML",
+            "price": 410,
+            "mrp": 410,
+            "stockQty": 50,
+            "stockStatus": "in"
           }
         ]
       },
@@ -172,6 +217,15 @@
             "sku": "VRM-BS-1LITRE",
             "price": 520,
             "mrp": 520,
+            "stockQty": 50,
+            "stockStatus": "in"
+          },
+          {
+            "id": 15,
+            "sizeLabel": "500 ml",
+            "sku": "VRM-BS-500ML",
+            "price": 270,
+            "mrp": 270,
             "stockQty": 50,
             "stockStatus": "in"
           }
@@ -204,6 +258,15 @@
             "mrp": 550,
             "stockQty": 50,
             "stockStatus": "in"
+          },
+          {
+            "id": 16,
+            "sizeLabel": "500 ml",
+            "sku": "VRM-SF-500ML",
+            "price": 285,
+            "mrp": 285,
+            "stockQty": 50,
+            "stockStatus": "in"
           }
         ],
         "labelFront": "img/labels/wood-pressed-sunflower-oil-front.jpg",
@@ -234,6 +297,15 @@
             "mrp": 480,
             "stockQty": 50,
             "stockStatus": "in"
+          },
+          {
+            "id": 17,
+            "sizeLabel": "500 ml",
+            "sku": "VRM-CA-500ML",
+            "price": 250,
+            "mrp": 250,
+            "stockQty": 50,
+            "stockStatus": "in"
           }
         ],
         "labelFront": "img/labels/pure-castor-oil-front.jpg",
@@ -262,6 +334,15 @@
             "sku": "VRM-HO-1KG",
             "price": 1000,
             "mrp": 1000,
+            "stockQty": 50,
+            "stockStatus": "in"
+          },
+          {
+            "id": 18,
+            "sizeLabel": "500 g",
+            "sku": "VRM-HO-500G",
+            "price": 510,
+            "mrp": 510,
             "stockQty": 50,
             "stockStatus": "in"
           }
