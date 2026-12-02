@@ -407,8 +407,8 @@ ${size ? `<text x="120" y="386" text-anchor="middle" font-family="Inter, sans-se
 
   const NAV = [
     { href: "shop.html", label: "Shop Oils" },
-    { href: "index.html#process", label: "Our Process" },
-    { href: "index.html#store", label: "Contact & Store" },
+    { href: "process.html", label: "Our Process" },
+    { href: "contact.html", label: "Contact & Store" },
     { href: "faq.html", label: "FAQ" },
   ];
 
@@ -569,7 +569,7 @@ ${size ? `<text x="120" y="386" text-anchor="middle" font-family="Inter, sans-se
           <p class="f-about">Cold-pressed oils, pure ghee and honey from Vijayawada.</p></div>
         <div><h4>Our oils</h4><ul>${(state.catalog?.products || []).map((p) => `<li><a href="products/${esc(p.slug)}.html">${esc(p.name)}</a></li>`).join("")}</ul></div>
         <div><h4>Shop</h4><ul>${cats}</ul></div>
-        <div><h4>Help</h4><ul><li><a href="faq.html">FAQ</a></li><li><a href="index.html#process">Our Process</a></li><li><a href="index.html#store">Visit our store</a></li>${
+        <div><h4>Help</h4><ul><li><a href="faq.html">FAQ</a></li><li><a href="process.html">Our Process</a></li><li><a href="contact.html">Contact &amp; Store</a></li>${
           s.instagramUrl ? `<li><a href="${esc(s.instagramUrl)}" target="_blank" rel="noopener">Instagram</a></li>` : ""
         }</ul></div>
         <div class="f-contact"><h4>Contact</h4><ul class="footer-contact">

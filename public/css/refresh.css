@@ -2243,3 +2243,478 @@ raised button */
   min-height: 260px;
   height: 100%;
 }
+
+/* =====================================================================
+   Our Process page
+   ===================================================================== */
+.proc-steps {
+  display: grid;
+  gap: clamp(40px, 6vw, 84px);
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+  counter-reset: none;
+}
+.proc-step {
+  display: grid;
+  gap: clamp(20px, 3vw, 48px);
+  align-items: center;
+}
+@media (min-width: 860px) {
+  .proc-step {
+    grid-template-columns: 1.05fr 1fr;
+  }
+  .proc-step:nth-child(even) .proc-photo {
+    order: 2;
+  }
+}
+.proc-photo {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 26px;
+  box-shadow: 0 28px 50px -30px rgba(70, 45, 10, 0.55);
+}
+.proc-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+  pointer-events: none;
+}
+.proc-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  transition: transform 1.2s var(--ease);
+}
+.proc-step:hover .proc-photo img {
+  transform: scale(1.04);
+}
+.proc-copy {
+  position: relative;
+}
+.proc-num {
+  display: block;
+  margin-bottom: 6px;
+  color: rgba(184, 134, 43, 0.35);
+  font: 700 clamp(56px, 7vw, 88px) / 0.9 "Fraunces", Georgia, serif;
+  letter-spacing: -0.02em;
+}
+.proc-copy h3 {
+  margin: 6px 0 12px;
+  font-size: clamp(24px, 2.6vw, 34px);
+  line-height: 1.15;
+}
+.proc-copy p {
+  margin: 0 0 12px;
+  color: var(--slate, #4a4636);
+  font-size: 16.5px;
+  line-height: 1.7;
+}
+.proc-why {
+  padding: 12px 16px;
+  border-left: 3px solid #b8862b;
+  border-radius: 0 12px 12px 0;
+  background: rgba(233, 183, 90, 0.12);
+  font-size: 15px !important;
+}
+.proc-why b {
+  color: #27421f;
+}
+
+/* Cold-pressed vs refined */
+.proc-vs {
+  display: grid;
+  gap: 18px;
+}
+@media (min-width: 760px) {
+  .proc-vs {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.vs-col {
+  padding: clamp(20px, 3vw, 32px);
+  border-radius: 24px;
+}
+.vs-col h3 {
+  margin: 0 0 16px;
+  font-size: 21px;
+}
+.vs-col ul {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.vs-col li {
+  display: grid;
+  gap: 2px;
+  padding: 12px 0;
+  border-top: 1px dashed rgba(39, 66, 31, 0.18);
+  font-size: 15.5px;
+  line-height: 1.5;
+}
+.vs-col li b {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+.vs-ours {
+  background: linear-gradient(160deg, #2f4f26, #1f3618);
+  color: #f6ecd6;
+  box-shadow: 0 30px 50px -30px rgba(28, 50, 22, 0.8);
+}
+.vs-ours h3 {
+  color: #f3cf79;
+}
+.vs-ours li {
+  border-top-color: rgba(246, 236, 214, 0.18);
+}
+.vs-them {
+  border: 1px solid var(--hairline-strong, rgba(43, 26, 16, 0.15));
+  background: var(--surface, #fffcf6);
+  color: var(--slate, #4a4636);
+}
+
+/* Our promise */
+.proc-promise {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 860px) {
+  .proc-promise {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.proc-promise li {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 26px 16px;
+  border: 1px solid var(--hairline, rgba(43, 26, 16, 0.08));
+  border-radius: 22px;
+  background: var(--surface, #fffcf6);
+  text-align: center;
+  transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
+}
+.proc-promise li:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 36px -24px rgba(70, 45, 10, 0.5);
+}
+.proc-promise h3 {
+  margin: 10px 0 0;
+  font-size: 18px;
+}
+.proc-promise p {
+  margin: 0;
+  color: var(--slate, #4a4636);
+  font-size: 14.5px;
+}
+/* Phosphor duotone badges (same look as the hero) */
+.proc-promise .feat-ic {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #fffdf7, #f6e9cf 70%, #efdcb7);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9), 0 0 0 1px rgba(184, 134, 43, 0.45), 0 10px 22px -12px rgba(90, 55, 15, 0.55);
+}
+.proc-promise svg {
+  width: 52%;
+  height: 52%;
+  color: #27421f;
+}
+.proc-promise svg path {
+  fill: currentColor;
+}
+.proc-promise svg .duo {
+  fill: #d9a23a;
+  opacity: 0.55;
+}
+
+/* Oils we press */
+.proc-oils {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+.proc-oils a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 18px 8px 8px;
+  border: 1px solid var(--hairline-strong, rgba(43, 26, 16, 0.15));
+  border-radius: 999px;
+  background: var(--surface, #fffcf6);
+  color: var(--ink, #2b1a10);
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.25s ease, transform 0.25s var(--ease), box-shadow 0.25s ease;
+}
+.proc-oils a:hover {
+  transform: translateY(-2px);
+  border-color: #b8862b;
+  box-shadow: 0 12px 22px -16px rgba(70, 45, 10, 0.55);
+}
+.proc-oils img {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.proc-oils small {
+  color: #8a6420;
+  font-weight: 600;
+}
+
+/* =====================================================================
+   Contact & Store page
+   ===================================================================== */
+.contact-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cc {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 24px 22px 22px;
+  border: 1px solid var(--hairline, rgba(43, 26, 16, 0.08));
+  border-radius: 22px;
+  background: var(--surface, #fffcf6);
+  transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease), border-color 0.35s ease;
+}
+.cc:hover {
+  transform: translateY(-4px);
+  border-color: rgba(184, 134, 43, 0.45);
+  box-shadow: 0 22px 36px -26px rgba(70, 45, 10, 0.55);
+}
+.cc-ic,
+.vi {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: rgba(39, 66, 31, 0.08);
+  color: #27421f;
+}
+.cc-ic svg,
+.vi svg {
+  width: 21px;
+  height: 21px;
+}
+.cc-wa .cc-ic {
+  background: rgba(37, 160, 90, 0.12);
+  color: #1d8a4a;
+}
+.cc h3 {
+  margin: 14px 0 0;
+  font-size: 13px;
+  font-family: var(--font-body, inherit);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #8a6420;
+}
+.cc-val {
+  margin: 2px 0 0;
+  font: 700 clamp(15.5px, 1.15vw, 18px) / 1.3 "Fraunces", Georgia, serif;
+  color: var(--ink, #2b1a10);
+  white-space: nowrap; /* phone numbers and emails stay on one line */
+}
+.cc-note {
+  margin: 0 0 14px;
+  color: var(--slate, #4a4636);
+  font-size: 14px;
+}
+.cc .btn {
+  margin-top: auto;
+}
+.cc .btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Store: details beside the map */
+.visit {
+  display: grid;
+  gap: 18px;
+}
+@media (min-width: 900px) {
+  .visit {
+    grid-template-columns: 1fr 1.15fr;
+    align-items: stretch;
+  }
+}
+.visit-info {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: clamp(22px, 3vw, 34px);
+  border: 1px solid var(--hairline, rgba(43, 26, 16, 0.08));
+  border-radius: 24px;
+  background: var(--surface, #fffcf6);
+}
+.visit-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  margin: 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.visit-status::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 22%, transparent);
+}
+.visit-status.is-open {
+  background: rgba(63, 143, 58, 0.12);
+  color: #2f7a2b;
+}
+.visit-status.is-closed {
+  background: rgba(192, 83, 60, 0.1);
+  color: #a3432e;
+}
+.visit-row {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+.visit-row b {
+  display: block;
+  font-size: 15px;
+}
+.visit-row p {
+  margin: 2px 0 0;
+  color: var(--slate, #4a4636);
+  line-height: 1.55;
+}
+.visit-taste {
+  margin: 4px 0 0;
+  font-family: "Fraunces", Georgia, serif;
+  font-style: italic;
+  font-size: 18px;
+  color: #27421f;
+}
+.visit-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: auto;
+}
+.visit-btns .btn svg {
+  width: 18px;
+  height: 18px;
+}
+.visit-map {
+  grid-template-columns: 1fr !important;
+  min-height: 320px;
+}
+.visit-map .map-facade,
+.visit-map iframe {
+  min-height: 360px;
+  height: 100%;
+}
+
+/* Delivery and bulk */
+.deliver-grid {
+  display: grid;
+  gap: 16px;
+}
+@media (min-width: 860px) {
+  .deliver-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+.deliver-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 26px 24px;
+  border: 1px solid var(--hairline, rgba(43, 26, 16, 0.08));
+  border-radius: 22px;
+  background: var(--surface, #fffcf6);
+}
+.deliver-card h3 {
+  margin: 6px 0 0;
+  font-size: 20px;
+}
+.deliver-card p {
+  margin: 0;
+  color: var(--slate, #4a4636);
+  line-height: 1.6;
+}
+.deliver-bulk {
+  background: linear-gradient(160deg, #2f4f26, #1f3618);
+  border-color: transparent;
+  color: #f6ecd6;
+}
+.deliver-bulk h3 {
+  color: #f3cf79;
+}
+.deliver-bulk p {
+  color: rgba(246, 236, 214, 0.85);
+}
+.deliver-bulk .vi {
+  background: rgba(243, 207, 121, 0.14);
+  color: #f3cf79;
+}
+.deliver-bulk .btn {
+  margin-top: 6px;
+}
+.deliver-bulk .btn svg {
+  width: 18px;
+  height: 18px;
+}
+.contact-faq {
+  margin: 26px 0 0;
+  text-align: center;
+  color: var(--slate, #4a4636);
+}
+.contact-faq a {
+  color: #27421f;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.section-more {
+  margin: clamp(22px, 3vw, 34px) 0 0;
+  text-align: center;
+}
+.proc-oils a:not(:has(img)) {
+  padding-left: 18px;
+}

@@ -60,17 +60,21 @@
     }
     return three;
   }
+  // The flat SVG bottle stays hidden (spotlight.css) and is shown only as the fallback
+  // when the 3D bottle can't run here — so visitors never see one bottle swap for another.
+  const useFlatBottle = () => el.bottle.classList.add("no-3d");
   async function show3d(p) {
     const token = ++mountToken;
     const B = await loadBottle3d();
-    if (!B || token !== mountToken) return;
+    if (token !== mountToken) return;
+    if (!B) return useFlatBottle();
     let next = null;
     try {
       next = await B.mount(el.bottle, p, { hint: false, idleSpin: false, pour: true });
     } catch (err) {
       console.warn("3D bottle unavailable:", err);
     }
-    if (!next) return;
+    if (!next) return useFlatBottle();
     if (token !== mountToken) return next.destroy(); // a newer oil was picked meanwhile
     const old = bottle3d;
     bottle3d = next;
@@ -222,6 +226,7 @@
   /* ---------- Start ---------- */
 
   async function start() {
+    loadBottle3d(); // fetch the 3D bottle while the loading screen is still up
     await V.ready();
     fitStage();
     const freeAbove = V.state?.settings?.freeDeliveryThreshold;
@@ -240,7 +245,9 @@
     await window.VaramLoader?.done; // play the intro as the loading screen lifts, not behind it
     root.classList.remove("is-loading");
     root.classList.add("is-intro");
-    await wait(900);
+    // If 3D is slow to arrive (very slow network), fall back to the flat bottle rather than an empty slab
+    setTimeout(() => !el.bottle.classList.contains("has-3d") && useFlatBottle(), 5000);
+    await wait(350);
     show3d(p);
   }
 

@@ -16,6 +16,7 @@ const fs = require("fs");
 const path = require("path");
 const store = require("./store");
 const guides = require("./data/guides");
+const { withLoader } = require("./loader-markup");
 
 const PUBLIC = path.join(__dirname, "..", "public");
 const DATA = path.join(__dirname, "data", "store.json");
@@ -172,7 +173,7 @@ function footerBlock() {
           <p class="f-about">Cold-pressed oils, pure ghee and honey from Vijayawada.</p></div>
         <div><h4>Our oils</h4><ul>${products.map((p) => `<li><a href="products/${esc(p.slug)}.html">${esc(p.name)}</a></li>`).join("")}</ul></div>
         <div><h4>Shop</h4><ul>${cats.map((c) => `<li><a href="shop.html?category=${esc(c.slug)}">${esc(c.name)}</a></li>`).join("")}</ul></div>
-        <div><h4>Help</h4><ul><li><a href="faq.html">FAQ</a></li><li><a href="index.html#process">Our Process</a></li><li><a href="index.html#store">Visit our store</a></li></ul></div>
+        <div><h4>Help</h4><ul><li><a href="faq.html">FAQ</a></li><li><a href="process.html">Our Process</a></li><li><a href="contact.html">Contact &amp; Store</a></li></ul></div>
         <div class="f-contact"><h4>Contact</h4><ul class="footer-contact">
           <li><a href="tel:${esc(String(s.storePhone || "07799228444").replace(/[^\d+]/g, ""))}">Call ${esc(s.storePhone || "077992 28444")}</a></li>
           <li><a href="https://wa.me/${esc(s.whatsappNumber || "919515718720")}">WhatsApp ${esc(s.whatsappPhone || "+91 95157 18720")}</a></li>
@@ -181,41 +182,7 @@ function footerBlock() {
       </div>
     </div></footer></div>`;
 }
-/* Oil-drop loading screen (public/css/loader.css, public/js/loader.js): the script runs in
-   <head> so it decides before the first paint whether this visit shows it. */
-const LOADER_HEAD = `<link rel="stylesheet" href="/css/loader.css">\n  <script src="/js/loader.js"></script>`;
-const WAVE = (y, dir) => `M-60 ${y} q15 ${dir * 7} 30 0${" t30 0".repeat(9)} V260 H-60 Z`;
-const LOADER_BODY = `<div class="vl" id="vl" role="status" aria-label="Loading Varam's">
-    <div class="vl-stage">
-      <svg class="vl-drop" viewBox="0 -46 120 196" aria-hidden="true">
-        <defs>
-          <clipPath id="vl-clip"><path d="M60 4C60 4 16 60 16 100a44 44 0 0 0 88 0C104 60 60 4 60 4Z"/></clipPath>
-          <linearGradient id="vl-oil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6cf6a"/><stop offset=".5" stop-color="#dfa13a"/><stop offset="1" stop-color="#a8680f"/></linearGradient>
-        </defs>
-        <path class="vl-fall" d="M60 -40c-4 6-6 10-6 13a6 6 0 0 0 12 0c0-3-2-7-6-13Z" fill="url(#vl-oil)"/>
-        <g clip-path="url(#vl-clip)">
-          <rect x="0" y="0" width="120" height="150" fill="#fffaf0"/>
-          <g class="vl-level">
-            <path class="vl-wave vl-wave-back" d="${WAVE(64, 1)}" fill="#e9b75a" opacity=".55"/>
-            <path class="vl-wave" d="${WAVE(70, -1)}" fill="url(#vl-oil)"/>
-          </g>
-          <path class="vl-gloss" d="M33 88c-4 16 0 31 11 40" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
-          <circle class="vl-gloss" cx="38" cy="74" r="3" fill="#fff"/>
-        </g>
-        <path d="M60 4C60 4 16 60 16 100a44 44 0 0 0 88 0C104 60 60 4 60 4Z" fill="none" stroke="#27421f" stroke-width="2.6" stroke-linejoin="round"/>
-      </svg>
-      <span class="vl-shadow" aria-hidden="true"></span>
-    </div>
-    <p class="vl-brand">VARAM'S</p>
-    <p class="vl-tag">Cold-pressed, slowly</p>
-    <span class="vl-bar" aria-hidden="true"><i></i></span>
-  </div>`;
-function withLoader(html) {
-  if (html.includes('id="vl"')) return html;
-  html = html.replace(/(<meta name="viewport"[^>]*>)/, (m) => `${m}\n  ${LOADER_HEAD}`);
-  return html.replace(/<body[^>]*>/, (m) => `${m}\n  ${LOADER_BODY}`);
-}
-
+/* Loading screen component (src/loader-markup.js): added to every rendered page */
 const withFooter = (html) => withLoader(swap(html, '<div id="site-footer"></div>', footerBlock()));
 
 const SKELETON_PDP =/<div class="pdp" id="pdp">\s*<div class="pdp-media skeleton"[^>]*><\/div>\s*<div><div class="skeleton"[^>]*><\/div><\/div>\s*<\/div>/;
@@ -231,6 +198,22 @@ function home() {
 
 function faqPage() {
   return withFooter(readPage("faq.html"));
+}
+
+/** Our Process: the "Oils we press" list comes from the live catalogue. */
+function processPage() {
+  const oils = store
+    .products()
+    .map(
+      (p) =>
+        `<li><a href="products/${esc(p.slug)}.html">${p.labelFront ? `<img src="${esc(p.labelFront)}" alt="" width="38" height="38" loading="lazy">` : ""}<span>${esc(p.name.replace(/^Cold-Pressed\s+/i, ""))}</span><small>${inr(fromPrice(p))}</small></a></li>`,
+    )
+    .join("");
+  return withFooter(swap(readPage("process.html"), '<ul class="proc-oils" id="proc-oils"></ul>', `<ul class="proc-oils" id="proc-oils">${oils}</ul>`));
+}
+
+function contactPage() {
+  return withFooter(readPage("contact.html"));
 }
 
 function shop() {
@@ -269,6 +252,8 @@ function sitemap() {
   const rows = [
     url("", "", "1.0"),
     url("shop.html", "", "0.9"),
+    url("process.html", "", "0.7"),
+    url("contact.html", "", "0.8"),
     url("faq.html", "", "0.6"),
     ...store.products().map((p) =>
       url(
@@ -309,6 +294,8 @@ ${lines.join("\n")}
 - Email: ${[s.emails?.primary, s.emails?.info, s.emails?.support].filter(Boolean).join(", ")}
 
 ## More
+- How our oil is made (wooden ghani, natural settling): ${SITE}/process.html
+- Contact, store address, hours and map: ${SITE}/contact.html
 - FAQ: ${SITE}/faq.html
 - Everything in one file (all products, prices and FAQ answers): ${SITE}/llms-full.txt
 - Each product as Markdown: ${SITE}/products/<slug>.md (for example ${SITE}/products/wood-pressed-groundnut-oil.md)
@@ -517,4 +504,4 @@ ${items.join("\n")}
 `;
 }
 
-module.exports = { home, shop, faqPage, product, sitemap, llmsTxt, llmsFull, productMarkdown, merchantFeed, faqs };
+module.exports = { home, shop, faqPage, processPage, contactPage, product, sitemap, llmsTxt, llmsFull, productMarkdown, merchantFeed, faqs };
