@@ -35,8 +35,8 @@
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   var DONE_TEXT = "Pure Goodness, Naturally Extracted.";
   var start = performance.now();
-  var min = 1800;
-  var max = 6000;
+  var min = 1200;
+  var max = 5000;
   var el = null; // #vl, once the parser reaches it
   var pctEl = null;
   var statusEl = null;
@@ -118,8 +118,8 @@
     var pace = forced ? 1 : Math.min(1, (now - start) / min);
     var goal = Math.min(target, pace);
     if (!loaded && !forced) goal = Math.min(goal, 0.96);
-    shown += (goal - shown) * (reduce ? 1 : 1 - Math.exp(-dt / 220));
-    if (goal >= 1 && shown > 0.995) shown = 1;
+    shown += (goal - shown) * (reduce ? 1 : 1 - Math.exp(-dt / 150));
+    if (goal >= 1 && shown > 0.97) shown = 1; // no slow crawl through the last few percent
 
     var pct = Math.round(shown * 100);
     el.style.setProperty("--vl-p", shown.toFixed(4));
@@ -148,8 +148,8 @@
         }, 220);
       }
     }
-    // Let the closing line be read, then lift the screen
-    setTimeout(lift, reduce ? 400 : 1000);
+    // A beat for the closing line, then lift the screen (kept short: the page is ready)
+    setTimeout(lift, reduce ? 300 : 550);
   }
 
   function lift() {

@@ -979,7 +979,6 @@
 /* ---------------- Motion ---------------- */
 
 /* Intro: everything settles in once; the bottle then fills (3D pour) */
-.is-loading .sp-intro > *,
 .is-loading .sp-visual > *,
 .is-loading .sp-script,
 .is-loading .sp-card,
@@ -988,7 +987,9 @@
 .is-loading .frond {
   opacity: 0;
 }
-.is-intro .sp-intro > * { animation: rise-in 0.9s var(--ease) both; }
+/* The headline block is painted at once (it is the page's largest content for Google's
+   LCP); its intro only settles it into place, never fading it in from invisible. */
+.is-intro .sp-intro > * { animation: settle-in 0.9s var(--ease) both; }
 .is-intro .sp-intro > :nth-child(2) { animation-delay: 0.08s; }
 .is-intro .sp-intro > :nth-child(3) { animation-delay: 0.16s; }
 .is-intro .sp-intro > :nth-child(4) { animation-delay: 0.24s; }
@@ -1004,6 +1005,14 @@
 .is-intro .sp-picker,
 .is-intro .sp-strip { animation: rise-in 0.9s var(--ease) 0.65s both; }
 
+@keyframes settle-in {
+  from {
+    transform: translateY(10px);
+  }
+  to {
+    transform: none;
+  }
+}
 @keyframes rise-in {
   from {
     opacity: 0;

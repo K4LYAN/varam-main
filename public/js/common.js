@@ -461,7 +461,7 @@ ${size ? `<text x="120" y="386" text-anchor="middle" font-family="Inter, sans-se
       <a class="skip" href="${location.pathname}#main">Skip to content</a>
       <div class="utility" aria-label="Store contact and delivery"><div class="marquee">${utilityTrack(s)}${utilityTrack(s, true)}</div></div>
       <header class="site-header"><div class="container">
-        <a class="brand" href="index.html" aria-label="Varam&#39;s home"><img src="img/varam-logo.jpg" alt="" width="44" height="44"><span><b>VARAM&#39;S</b><small>COLD-PRESSED OILS</small></span></a>
+        <a class="brand" href="index.html" aria-label="Varam&#39;s home"><img src="img/varam-logo-sm.jpg" alt="" width="44" height="44"><span><b>VARAM&#39;S</b><small>COLD-PRESSED OILS</small></span></a>
         <nav class="main-nav" aria-label="Main">${NAV.map((n) => `<a href="${n.href}"${location.pathname.endsWith("/" + n.href) ? ' aria-current="page"' : ""}>${n.label}</a>`).join("")}</nav>
         <div class="header-search" role="search">${I.search}
           <input type="search" id="site-search" placeholder="Search oils, ghee, honey…" autocomplete="off" aria-label="Search products" aria-controls="search-results">
@@ -568,7 +568,7 @@ ${size ? `<text x="120" y="386" text-anchor="middle" font-family="Inter, sans-se
     const cats = (state.catalog?.categories || []).map((c) => `<li><a href="shop.html?category=${esc(c.slug)}">${esc(c.name)}</a></li>`).join("");
     mount.innerHTML = `<footer class="site-footer"><div class="container">
       <div class="cols">
-        <div><a class="brand" href="index.html"><img src="img/varam-logo.jpg" alt="" width="44" height="44"><span><b>VARAM&#39;S</b><small>COLD-PRESSED OILS</small></span></a>
+        <div><a class="brand" href="index.html"><img src="img/varam-logo-sm.jpg" alt="" width="44" height="44"><span><b>VARAM&#39;S</b><small>COLD-PRESSED OILS</small></span></a>
           <p class="f-about">Cold-pressed oils, pure ghee and honey from Vijayawada.</p></div>
         <div><h4>Our oils</h4><ul>${(state.catalog?.products || []).map((p) => `<li><a href="products/${esc(p.slug)}.html">${esc(p.name)}</a></li>`).join("")}</ul></div>
         <div><h4>Shop</h4><ul>${cats}</ul></div>

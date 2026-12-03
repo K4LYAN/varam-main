@@ -7,8 +7,8 @@
  * Use it on any server-rendered page with withLoader(html): it adds the stylesheet
  * and script to <head> (they must run before the first paint) and the screen right
  * after <body>. Options travel as data attributes on #vl:
- *   data-min  shortest time on screen in ms, so the brand reads (default 1800)
- *   data-max  fallback: never keep visitors waiting longer than this (default 6000)
+ *   data-min  shortest time on screen in ms, so the brand reads (default 1200)
+ *   data-max  fallback: never keep visitors waiting longer than this (default 5000)
  *
  * Brand only: the Varam logo inside a gold ring that fills with the real loading
  * progress, the wordmark with a gold sheen, and the tagline.
@@ -16,7 +16,7 @@
 
 const HEAD = `<link rel="stylesheet" href="/css/loader.css">\n  <script src="/js/loader.js"></script>`;
 
-const BODY = `<div class="vl" id="vl" data-step="0" data-min="1800" data-max="6000">
+const BODY = `<div class="vl" id="vl" data-step="0" data-min="1200" data-max="5000">
     <div class="vl-inner">
       <div class="vl-mark">
         <span class="vl-glow" aria-hidden="true"></span>
@@ -25,7 +25,7 @@ const BODY = `<div class="vl" id="vl" data-step="0" data-min="1800" data-max="60
           <circle class="vl-ring-track" cx="60" cy="60" r="56"/>
           <circle class="vl-ring-bar" cx="60" cy="60" r="56" pathLength="100"/>
         </svg>
-        <img class="vl-logo" src="/img/varam-logo.jpg" alt="" width="120" height="120">
+        <img class="vl-logo" src="/img/varam-logo-sm.jpg" alt="" width="120" height="120">
       </div>
       <p class="vl-name" aria-label="Varam Organic Oils"><span class="vl-word">VARAM</span><span class="vl-sub">ORGANIC OILS</span></p>
       <p class="vl-tagline">Nature's Purity in Every Drop.</p>

@@ -9,6 +9,7 @@ const path = require("path");
 const pages = require("./routes/pages");
 const api = require("./routes/api");
 const minifyAssets = require("./minify");
+const webp = require("./webp");
 
 const PUBLIC = path.join(__dirname, "..", "public");
 const app = express();
@@ -45,6 +46,7 @@ app.use(compression());
 app.use("/api", api);
 app.use(pages);
 app.use(minifyAssets(PUBLIC)); // /css/*.css and /js/*.js are sent minified
+app.use(webp(PUBLIC)); // /img/*.jpg|png are sent as WebP to browsers that accept it
 app.use(
   express.static(PUBLIC, {
     extensions: ["html"],

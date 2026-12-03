@@ -143,7 +143,8 @@ function productMeta(p) {
   const packs = [...p.variants].sort((a, b) => a.price - b.price).map((v) => `${v.sizeLabel} ${inr(v.price)}`).join(", ");
   const made = /honey/i.test(p.name) ? "natural honey from" : /ghee/i.test(p.name) ? "made the traditional way by" : "wood-pressed & unrefined by";
   let desc = `${p.name}${local}, ${made} Varam's, Vijayawada. ${packs}. ${p.tagline} Delivered across India.`;
-  if (desc.length > 160) desc = `${p.name}${local}, ${made} Varam's, Vijayawada. ${packs}. Delivered across India.`;
+  if (desc.length > 158) desc = `${p.name}${local}, ${made} Varam's, Vijayawada. ${packs}. Delivered across India.`;
+  if (desc.length > 158) desc = `${p.name}, ${made} Varam's, Vijayawada. ${packs}. Delivered across India.`;
   return { title, desc };
 }
 
@@ -169,7 +170,7 @@ function footerBlock() {
   const cats = [...new Map(products.filter((p) => p.category).map((p) => [p.category.slug, p.category])).values()];
   return `<div id="site-footer"><footer class="site-footer"><div class="container">
       <div class="cols">
-        <div><a class="brand" href="index.html"><img src="img/varam-logo.jpg" alt="Varam's logo" width="44" height="44"><span><b>VARAM'S</b><small>COLD-PRESSED OILS</small></span></a>
+        <div><a class="brand" href="index.html"><img src="img/varam-logo-sm.jpg" alt="Varam's logo" width="44" height="44"><span><b>VARAM'S</b><small>COLD-PRESSED OILS</small></span></a>
           <p class="f-about">Cold-pressed oils, pure ghee and honey from Vijayawada.</p></div>
         <div><h4>Our oils</h4><ul>${products.map((p) => `<li><a href="products/${esc(p.slug)}.html">${esc(p.name)}</a></li>`).join("")}</ul></div>
         <div><h4>Shop</h4><ul>${cats.map((c) => `<li><a href="shop.html?category=${esc(c.slug)}">${esc(c.name)}</a></li>`).join("")}</ul></div>
@@ -268,7 +269,7 @@ function galleryItem(g, i, { lazy = true } = {}) {
           </li>`;
 }
 const lightbox = `<dialog class="lightbox" id="lightbox" aria-label="Photo viewer">
-      <figure><img alt=""><figcaption></figcaption></figure>
+      <figure><img alt="" width="1600" height="1067"><figcaption></figcaption></figure>
       <button class="lb-btn lb-prev" type="button" aria-label="Previous photo">‹</button>
       <button class="lb-btn lb-next" type="button" aria-label="Next photo">›</button>
       <button class="lb-btn lb-close" type="button" aria-label="Close">×</button>
@@ -398,8 +399,8 @@ function pageShell({ url, title, desc, image, ogType = "website", ld = [], bodyC
   <meta name="twitter:description" content="${d}">
   <meta name="twitter:image" content="${esc(image)}">
   ${ld.map(ldScript).join("\n  ")}
-  <link rel="icon" href="img/varam-logo.jpg">
-  <link rel="apple-touch-icon" href="img/varam-logo.jpg">
+  <link rel="icon" href="img/varam-logo-sm.jpg">
+  <link rel="apple-touch-icon" href="img/varam-logo-sm.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://images.unsplash.com">${preloadImage ? `\n  <link rel="preload" as="image" href="${esc(preloadImage)}">` : ""}
