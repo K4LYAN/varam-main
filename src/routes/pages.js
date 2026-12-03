@@ -23,6 +23,13 @@ router.get(["/shop", "/shop.html"], (req, res) => html(res, render.shop()));
 router.get(["/faq", "/faq.html"], (req, res) => html(res, render.faqPage()));
 router.get(["/process", "/process.html"], (req, res) => html(res, render.processPage()));
 router.get(["/contact", "/contact.html"], (req, res) => html(res, render.contactPage()));
+router.get(["/about", "/about.html"], (req, res) => html(res, render.aboutPage()));
+router.get(["/blog", "/blog.html"], (req, res) => html(res, render.blogIndex()));
+router.get("/blog/:slug", (req, res, next) => {
+  const page = render.blogPost(req.params.slug.replace(/\.html$/, ""));
+  if (!page) return next();
+  html(res, page);
+});
 
 router.get(["/product/:slug", "/products/:slug"], (req, res, next) => {
   // /products/<slug>.md — the same product as plain Markdown, for AI assistants

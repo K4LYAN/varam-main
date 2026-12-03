@@ -173,7 +173,7 @@ function footerBlock() {
           <p class="f-about">Cold-pressed oils, pure ghee and honey from Vijayawada.</p></div>
         <div><h4>Our oils</h4><ul>${products.map((p) => `<li><a href="products/${esc(p.slug)}.html">${esc(p.name)}</a></li>`).join("")}</ul></div>
         <div><h4>Shop</h4><ul>${cats.map((c) => `<li><a href="shop.html?category=${esc(c.slug)}">${esc(c.name)}</a></li>`).join("")}</ul></div>
-        <div><h4>Help</h4><ul><li><a href="faq.html">FAQ</a></li><li><a href="process.html">Our Process</a></li><li><a href="contact.html">Contact &amp; Store</a></li></ul></div>
+        <div><h4>Help</h4><ul><li><a href="faq.html">FAQ</a></li><li><a href="process.html">Our Process</a></li><li><a href="about.html">About us</a></li><li><a href="blog.html">Blog</a></li><li><a href="contact.html">Contact &amp; Store</a></li></ul></div>
         <div class="f-contact"><h4>Contact</h4><ul class="footer-contact">
           <li><a href="tel:${esc(String(s.storePhone || "07799228444").replace(/[^\d+]/g, ""))}">Call ${esc(s.storePhone || "077992 28444")}</a></li>
           <li><a href="https://wa.me/${esc(s.whatsappNumber || "919515718720")}">WhatsApp ${esc(s.whatsappPhone || "+91 95157 18720")}</a></li>
@@ -183,7 +183,22 @@ function footerBlock() {
     </div></footer></div>`;
 }
 /* Loading screen component (src/loader-markup.js): added to every rendered page */
-const withFooter = (html) => withLoader(swap(html, '<div id="site-footer"></div>', footerBlock()));
+/* The header is drawn by common.js; until then the server puts the main menu links in it
+   (visually hidden), so crawlers and screen readers have real navigation without JavaScript. */
+const NAV_LINKS = [
+  ["index.html", "Home"],
+  ["shop.html", "Shop Oils"],
+  ["process.html", "Our Process"],
+  ["about.html", "About"],
+  ["blog.html", "Blog"],
+  ["contact.html", "Contact & Store"],
+  ["faq.html", "FAQ"],
+];
+const headerBlock = () =>
+  `<div id="site-header"><nav class="sr-only ssr-nav" aria-label="Main">${NAV_LINKS.map(([href, label]) => `<a href="${href}">${esc(label)}</a>`).join("")}</nav></div>`;
+
+const withFooter = (html) =>
+  withLoader(swap(swap(html, '<div id="site-footer"></div>', footerBlock()), '<div id="site-header"></div>', headerBlock()));
 
 const SKELETON_PDP =/<div class="pdp" id="pdp">\s*<div class="pdp-media skeleton"[^>]*><\/div>\s*<div><div class="skeleton"[^>]*><\/div><\/div>\s*<\/div>/;
 const SKELETONS_4 = '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
@@ -214,6 +229,214 @@ function processPage() {
 
 function contactPage() {
   return withFooter(readPage("contact.html"));
+}
+
+/** About Us: the at-a-glance numbers come from the store data, so they stay true. */
+function aboutPage() {
+  const s = store.settings();
+  const n = store.products().length;
+  return withFooter(
+    readPage("about.html")
+      .replace("<!--@rating-->", () => (s.googleRating ? `${s.googleRating} ★` : "Loved"))
+      .replace("<!--@reviews-->", () => (s.googleReviewCount ? `on Google, from ${s.googleReviewCount} reviews` : "by families who visit"))
+      .replace("<!--@products-->", () => String(n)),
+  );
+}
+
+/* ---------------- Blog (fully server-rendered from src/data/blog.js) ---------------- */
+
+const blogPosts = () => require("./data/blog");
+const blogUrl = (p) => `${SITE}/blog/${p.slug}.html`;
+const coverSrc = (p, w, h) => `${p.cover.src}?auto=format&fit=crop&w=${w}&h=${h}&q=72`;
+const prettyDate = (d) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+
+/** A complete page in the site's shell: head (meta, social, structured data) + header + main + footer. */
+function pageShell({ url, title, desc, image, ogType = "website", ld = [], bodyClass = "", base = "", main, preloadImage }) {
+  const t = esc(title);
+  const d = esc(desc);
+  return withFooter(`<!doctype html>
+<html lang="en-IN">
+<head>
+  ${base ? `<base href="${base}">\n  ` : ""}<meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2B4723">
+  <title>${t}</title>
+  <meta name="description" content="${d}">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="${url}">
+  <link rel="alternate" hreflang="en-IN" href="${url}">
+  <link rel="alternate" hreflang="x-default" href="${url}">
+  <meta property="og:site_name" content="Varam&#39;s Cold-Pressed Oils">
+  <meta property="og:locale" content="en_IN">
+  <meta property="og:type" content="${ogType}">
+  <meta property="og:title" content="${t}">
+  <meta property="og:description" content="${d}">
+  <meta property="og:url" content="${url}">
+  <meta property="og:image" content="${esc(image)}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${t}">
+  <meta name="twitter:description" content="${d}">
+  <meta name="twitter:image" content="${esc(image)}">
+  ${ld.map(ldScript).join("\n  ")}
+  <link rel="icon" href="img/varam-logo.jpg">
+  <link rel="apple-touch-icon" href="img/varam-logo.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://images.unsplash.com">${preloadImage ? `\n  <link rel="preload" as="image" href="${esc(preloadImage)}">` : ""}
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Tiro+Telugu&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/effects.css">
+  <link rel="stylesheet" href="css/theme.css"><link rel="stylesheet" href="css/refresh.css">
+</head>
+<body class="${bodyClass}">
+  <div id="site-header"></div>
+
+  <main id="main">
+${main}
+  </main>
+
+  <div id="site-footer"></div>
+  <script src="js/motion.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/pages.js"></script>
+</body>
+</html>
+`);
+}
+
+const breadcrumbLd = (items) => ({
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: items.map(([name, item], i) => ({ "@type": "ListItem", position: i + 1, name, item })),
+});
+
+function postCard(p, lazy = true) {
+  return `<article class="post-card">
+          <a class="post-card-link" href="blog/${esc(p.slug)}.html" aria-label="${esc(p.title)}"></a>
+          <figure class="post-cover"><img src="${esc(coverSrc(p, 720, 450))}" alt="${esc(p.cover.alt)}" width="720" height="450"${lazy ? ' loading="lazy"' : ""}></figure>
+          <div class="post-card-body">
+            <p class="post-meta"><span class="post-tag">${esc(p.tag)}</span><span>${esc(prettyDate(p.date))} · ${p.minutes} min read</span></p>
+            <h2><a href="blog/${esc(p.slug)}.html">${esc(p.title)}</a></h2>
+            <p>${esc(p.description)}</p>
+            <span class="post-more">Read the guide <i aria-hidden="true">→</i></span>
+          </div>
+        </article>`;
+}
+
+function blogIndex() {
+  const posts = blogPosts();
+  const [first, ...rest] = posts;
+  const url = `${SITE}/blog.html`;
+  return pageShell({
+    url,
+    title: "Blog – Cold-Pressed Oil Guides, Recipes & Care | Varam's",
+    desc: "Guides from Varam's on cold-pressed (ghani) oils: how they are made, which oil suits which dish, and how to store oil, ghee and honey at home.",
+    image: coverSrc(first, 1200, 630),
+    bodyClass: "blog-page",
+    ld: [
+      {
+        "@context": "https://schema.org",
+        "@type": "Blog",
+        "@id": `${url}#blog`,
+        url,
+        name: "The Varam's blog",
+        inLanguage: "en-IN",
+        publisher: { "@id": `${SITE}/index.html#store` },
+        blogPost: posts.map((p) => ({ "@type": "BlogPosting", headline: p.title, url: blogUrl(p), datePublished: p.date, image: coverSrc(p, 1200, 630) })),
+      },
+      breadcrumbLd([
+        ["Home", `${SITE}/`],
+        ["Blog", url],
+      ]),
+    ],
+    main: `    <header class="page-hero">
+      <div class="container narrow">
+        <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><span aria-current="page">Blog</span></nav>
+        <p class="eyebrow"><span class="te" lang="te">కథలు</span> From our kitchen</p>
+        <h1>The Varam blog</h1>
+        <p class="lead">Simple, honest guides to cold-pressed oil: how it is made, which oil suits which dish, and how to keep it fresh at home.</p>
+      </div>
+    </header>
+
+    <section class="section" aria-label="Latest articles">
+      <div class="container">
+        <div class="post-feature" data-reveal="fade-up">${postCard(first, false)}</div>
+        <div class="post-grid" data-reveal data-stagger="90">
+        ${rest.map((p) => postCard(p)).join("\n        ")}
+        </div>
+      </div>
+    </section>`,
+  });
+}
+
+function blogPost(slug) {
+  const posts = blogPosts();
+  const p = posts.find((x) => x.slug === slug);
+  if (!p) return null;
+  const url = blogUrl(p);
+  const more = posts.filter((x) => x !== p).slice(0, 3);
+  const hero = coverSrc(p, 1400, 700);
+  return pageShell({
+    url,
+    base: "../",
+    title: p.seoTitle || `${p.title} | Varam's`, // the shorter search title; the page shows the full one
+    desc: p.description,
+    image: coverSrc(p, 1200, 630),
+    ogType: "article",
+    bodyClass: "post-page",
+    preloadImage: hero,
+    ld: [
+      {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        "@id": `${url}#post`,
+        mainEntityOfPage: url,
+        headline: p.title,
+        description: p.description,
+        image: [coverSrc(p, 1200, 630)],
+        datePublished: p.date,
+        dateModified: p.updated || p.date,
+        inLanguage: "en-IN",
+        articleSection: p.tag,
+        author: { "@type": "Organization", name: "Varam's", url: `${SITE}/about.html` },
+        publisher: { "@id": `${SITE}/index.html#store` },
+        isPartOf: { "@id": `${SITE}/blog.html#blog` },
+      },
+      breadcrumbLd([
+        ["Home", `${SITE}/`],
+        ["Blog", `${SITE}/blog.html`],
+        [p.title, url],
+      ]),
+    ],
+    main: `    <article class="post">
+      <header class="post-hero">
+        <div class="container narrow">
+          <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><a href="blog.html">Blog</a><span>/</span><span aria-current="page">${esc(p.tag)}</span></nav>
+          <p class="post-meta"><span class="post-tag">${esc(p.tag)}</span><span><time datetime="${esc(p.date)}">${esc(prettyDate(p.date))}</time> · ${p.minutes} min read</span></p>
+          <h1>${esc(p.title)}</h1>
+          <p class="lead">${esc(p.description)}</p>
+        </div>
+        <figure class="post-hero-img container"><img src="${esc(hero)}" alt="${esc(p.cover.alt)}" width="1400" height="700" fetchpriority="high"></figure>
+      </header>
+      <div class="container narrow prose">
+${p.body.trim()}
+        <aside class="post-cta">
+          <div><b>Taste the difference</b><p>Cold-pressed in a wooden ghani in Vijayawada, delivered across India.</p></div>
+          <a class="btn btn-primary" href="shop.html">Shop our oils</a>
+        </aside>
+      </div>
+    </article>
+
+    <section class="section section-paper" aria-labelledby="more-posts">
+      <div class="container">
+        <div class="section-head center"><div><span class="kicker">Keep reading</span><h2 id="more-posts">More from the blog</h2></div></div>
+        <div class="post-grid">
+        ${more.map((x) => postCard(x)).join("\n        ")}
+        </div>
+      </div>
+    </section>`,
+  });
 }
 
 function shop() {
@@ -253,8 +476,13 @@ function sitemap() {
     url("", "", "1.0"),
     url("shop.html", "", "0.9"),
     url("process.html", "", "0.7"),
+    url("about.html", "", "0.6"),
     url("contact.html", "", "0.8"),
     url("faq.html", "", "0.6"),
+    url("blog.html", "", "0.7"),
+    ...blogPosts().map((p) =>
+      `  <url><loc>${blogUrl(p)}</loc><lastmod>${p.updated || p.date}</lastmod><priority>0.6</priority><image:image><image:loc>${esc(coverSrc(p, 1200, 630))}</image:loc><image:title>${esc(p.title)}</image:title></image:image></url>`,
+    ),
     ...store.products().map((p) =>
       url(
         `products/${p.slug}.html`,
@@ -295,8 +523,13 @@ ${lines.join("\n")}
 
 ## More
 - How our oil is made (wooden ghani, natural settling): ${SITE}/process.html
+- About Varam's: ${SITE}/about.html
 - Contact, store address, hours and map: ${SITE}/contact.html
 - FAQ: ${SITE}/faq.html
+- Blog — guides to cold-pressed oil: ${SITE}/blog.html
+${blogPosts()
+  .map((p) => `  - [${p.title}](${blogUrl(p)}): ${p.description}`)
+  .join("\n")}
 - Everything in one file (all products, prices and FAQ answers): ${SITE}/llms-full.txt
 - Each product as Markdown: ${SITE}/products/<slug>.md (for example ${SITE}/products/wood-pressed-groundnut-oil.md)
 - Product catalogue as JSON: ${SITE}/api/products
@@ -504,4 +737,4 @@ ${items.join("\n")}
 `;
 }
 
-module.exports = { home, shop, faqPage, processPage, contactPage, product, sitemap, llmsTxt, llmsFull, productMarkdown, merchantFeed, faqs };
+module.exports = { home, shop, faqPage, processPage, contactPage, aboutPage, blogIndex, blogPost, blogPosts, product, sitemap, llmsTxt, llmsFull, productMarkdown, merchantFeed, faqs };
