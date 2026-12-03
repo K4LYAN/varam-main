@@ -410,6 +410,7 @@ ${size ? `<text x="120" y="386" text-anchor="middle" font-family="Inter, sans-se
     { href: "process.html", label: "Our Process" },
     { href: "about.html", label: "About" },
     { href: "blog.html", label: "Blog" },
+    { href: "gallery.html", label: "Gallery" },
     { href: "contact.html", label: "Contact & Store" },
     { href: "faq.html", label: "FAQ" },
   ];
@@ -571,7 +572,7 @@ ${size ? `<text x="120" y="386" text-anchor="middle" font-family="Inter, sans-se
           <p class="f-about">Cold-pressed oils, pure ghee and honey from Vijayawada.</p></div>
         <div><h4>Our oils</h4><ul>${(state.catalog?.products || []).map((p) => `<li><a href="products/${esc(p.slug)}.html">${esc(p.name)}</a></li>`).join("")}</ul></div>
         <div><h4>Shop</h4><ul>${cats}</ul></div>
-        <div><h4>Help</h4><ul><li><a href="faq.html">FAQ</a></li><li><a href="process.html">Our Process</a></li><li><a href="about.html">About us</a></li><li><a href="blog.html">Blog</a></li><li><a href="contact.html">Contact &amp; Store</a></li>${
+        <div><h4>Help</h4><ul><li><a href="faq.html">FAQ</a></li><li><a href="process.html">Our Process</a></li><li><a href="about.html">About us</a></li><li><a href="blog.html">Blog</a></li><li><a href="gallery.html">Gallery</a></li><li><a href="contact.html">Contact &amp; Store</a></li>${
           s.instagramUrl ? `<li><a href="${esc(s.instagramUrl)}" target="_blank" rel="noopener">Instagram</a></li>` : ""
         }</ul></div>
         <div class="f-contact"><h4>Contact</h4><ul class="footer-contact">
@@ -1236,4 +1237,61 @@ ${size ? `<text x="120" y="386" text-anchor="middle" font-family="Inter, sans-se
     { passive: true },
   );
   document.addEventListener("DOMContentLoaded", update);
+})();
+
+/* Gallery: topic filters and a lightbox (native <dialog>) — on /gallery.html and the home strip.
+   Arrow keys / swipe to move between photos, Escape or a tap outside to close. */
+(() => {
+  const box = document.getElementById("lightbox");
+  if (!box || typeof box.showModal !== "function") return;
+  const img = box.querySelector("img");
+  const cap = box.querySelector("figcaption");
+  let items = [];
+  let at = 0;
+  const visible = () => [...document.querySelectorAll(".g-item")].filter((li) => !li.hidden).map((li) => li.querySelector(".g-open"));
+  function show(i) {
+    at = (i + items.length) % items.length;
+    const b = items[at];
+    img.classList.remove("is-in");
+    img.src = b.dataset.full;
+    img.alt = b.querySelector("img").alt;
+    cap.textContent = b.dataset.caption;
+    if (img.complete) img.classList.add("is-in");
+    else img.onload = () => img.classList.add("is-in");
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest(".g-open");
+    if (!b) return;
+    items = visible();
+    show(items.indexOf(b));
+    box.showModal();
+  });
+  box.querySelector(".lb-prev").addEventListener("click", () => show(at - 1));
+  box.querySelector(".lb-next").addEventListener("click", () => show(at + 1));
+  box.querySelector(".lb-close").addEventListener("click", () => box.close());
+  box.addEventListener("click", (e) => {
+    if (e.target === box) box.close(); // tap on the backdrop
+  });
+  box.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft") show(at - 1);
+    if (e.key === "ArrowRight") show(at + 1);
+  });
+  let x0 = null;
+  box.addEventListener("touchstart", (e) => (x0 = e.touches[0].clientX), { passive: true });
+  box.addEventListener("touchend", (e) => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0;
+    if (Math.abs(dx) > 50) show(at + (dx < 0 ? 1 : -1));
+    x0 = null;
+  });
+
+  // Topic chips on the gallery page
+  const filters = document.querySelector(".gallery-filters");
+  filters?.addEventListener("click", (e) => {
+    const chip = e.target.closest("[data-topic]");
+    if (!chip) return;
+    const t = chip.dataset.topic;
+    filters.querySelectorAll("[data-topic]").forEach((c) => c.setAttribute("aria-pressed", String(c === chip)));
+    document.querySelectorAll("#gallery .g-item").forEach((li) => (li.hidden = t !== "All" && li.dataset.topic !== t));
+  });
 })();

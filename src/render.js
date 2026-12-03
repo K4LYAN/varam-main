@@ -173,7 +173,7 @@ function footerBlock() {
           <p class="f-about">Cold-pressed oils, pure ghee and honey from Vijayawada.</p></div>
         <div><h4>Our oils</h4><ul>${products.map((p) => `<li><a href="products/${esc(p.slug)}.html">${esc(p.name)}</a></li>`).join("")}</ul></div>
         <div><h4>Shop</h4><ul>${cats.map((c) => `<li><a href="shop.html?category=${esc(c.slug)}">${esc(c.name)}</a></li>`).join("")}</ul></div>
-        <div><h4>Help</h4><ul><li><a href="faq.html">FAQ</a></li><li><a href="process.html">Our Process</a></li><li><a href="about.html">About us</a></li><li><a href="blog.html">Blog</a></li><li><a href="contact.html">Contact &amp; Store</a></li></ul></div>
+        <div><h4>Help</h4><ul><li><a href="faq.html">FAQ</a></li><li><a href="process.html">Our Process</a></li><li><a href="about.html">About us</a></li><li><a href="blog.html">Blog</a></li><li><a href="gallery.html">Gallery</a></li><li><a href="contact.html">Contact &amp; Store</a></li></ul></div>
         <div class="f-contact"><h4>Contact</h4><ul class="footer-contact">
           <li><a href="tel:${esc(String(s.storePhone || "07799228444").replace(/[^\d+]/g, ""))}">Call ${esc(s.storePhone || "077992 28444")}</a></li>
           <li><a href="https://wa.me/${esc(s.whatsappNumber || "919515718720")}">WhatsApp ${esc(s.whatsappPhone || "+91 95157 18720")}</a></li>
@@ -191,6 +191,7 @@ const NAV_LINKS = [
   ["process.html", "Our Process"],
   ["about.html", "About"],
   ["blog.html", "Blog"],
+  ["gallery.html", "Gallery"],
   ["contact.html", "Contact & Store"],
   ["faq.html", "FAQ"],
 ];
@@ -208,7 +209,9 @@ const SKELETONS_6 = SKELETONS_4 + '<div class="skeleton"></div><div class="skele
 
 function home() {
   const products = store.products();
-  return withFooter(swap(readPage("index.html"), `<div class="grid" id="product-grid">\n          ${SKELETONS_4}\n        </div>`, `<div class="grid" id="product-grid">${bestsellers(products).map(card).join("")}</div>`));
+  let html = swap(readPage("index.html"), `<div class="grid" id="product-grid">\n          ${SKELETONS_4}\n        </div>`, `<div class="grid" id="product-grid">${bestsellers(products).map(card).join("")}</div>`);
+  html = swap(html, "    <!-- FAQ teaser -->", `    ${galleryStrip()}\n\n    <!-- FAQ teaser -->`);
+  return withFooter(html);
 }
 
 function faqPage() {
@@ -241,6 +244,123 @@ function aboutPage() {
       .replace("<!--@reviews-->", () => (s.googleReviewCount ? `on Google, from ${s.googleReviewCount} reviews` : "by families who visit"))
       .replace("<!--@products-->", () => String(n)),
   );
+}
+
+/* ---------------- Gallery (server-rendered from src/data/gallery.js) ---------------- */
+
+const gallery = () => require("./data/gallery");
+// Stock photos are cropped to a mix of shapes so the masonry grid has rhythm
+const SHAPES = [[4, 5], [1, 1], [4, 3], [3, 4], [1, 1], [5, 4]];
+function galleryImage(g, i, w = 700) {
+  if (!/^photo-/.test(g.src)) return { src: g.src, big: g.src, w: 400, h: 400 };
+  const [a, b] = SHAPES[i % SHAPES.length];
+  const h = Math.round((w * b) / a);
+  const base = `https://images.unsplash.com/${g.src}?auto=format&fit=crop&q=72`;
+  return { src: `${base}&w=${w}&h=${h}`, big: `https://images.unsplash.com/${g.src}?auto=format&fit=max&w=1600&q=80`, w, h };
+}
+function galleryItem(g, i, { lazy = true } = {}) {
+  const im = galleryImage(g, i);
+  return `<li class="g-item${g.own ? " g-own" : ""}" data-topic="${esc(g.topic)}">
+            <button class="g-open" type="button" data-full="${esc(im.big)}" data-caption="${esc(g.caption)}" aria-label="View larger: ${esc(g.caption)}">
+              <img src="${esc(im.src)}" alt="${esc(g.alt)}" width="${im.w}" height="${im.h}"${lazy ? ' loading="lazy"' : ""}>
+            </button>
+            <p class="g-cap">${esc(g.caption)}<small>${g.own ? "Varam's" : "Photo: Unsplash"}</small></p>
+          </li>`;
+}
+const lightbox = `<dialog class="lightbox" id="lightbox" aria-label="Photo viewer">
+      <figure><img alt=""><figcaption></figcaption></figure>
+      <button class="lb-btn lb-prev" type="button" aria-label="Previous photo">‹</button>
+      <button class="lb-btn lb-next" type="button" aria-label="Next photo">›</button>
+      <button class="lb-btn lb-close" type="button" aria-label="Close">×</button>
+    </dialog>`;
+
+/** Six photos for the home page strip (the ones marked home: true). */
+function galleryStrip() {
+  const { photos } = gallery();
+  const picks = photos.filter((g) => g.home).slice(0, 6);
+  return `<section class="section gallery-home" aria-labelledby="gallery-title">
+      <div class="container">
+        <div class="section-head center" data-reveal="blur-in">
+          <div><span class="kicker">Gallery</span><h2 id="gallery-title">From seed to bottle</h2></div>
+        </div>
+        <ul class="gallery gallery-strip" data-reveal data-stagger="70">
+          ${picks.map((g, i) => galleryItem(g, i)).join("\n          ")}
+        </ul>
+        <p class="section-more"><a class="btn btn-outline" href="gallery.html">View the full gallery</a></p>
+      </div>
+    </section>
+    ${lightbox}`;
+}
+
+/** Mix our own photos in among the others (one of ours, then two others…) for a varied grid. */
+function mixPhotos(list) {
+  const own = list.filter((g) => g.own);
+  const other = list.filter((g) => !g.own);
+  const out = [];
+  while (own.length || other.length) {
+    if (own.length) out.push(own.shift());
+    out.push(...other.splice(0, 2));
+  }
+  return out;
+}
+
+function galleryPage() {
+  const { TOPICS } = gallery();
+  const photos = mixPhotos(gallery().photos);
+  const topics = TOPICS.filter((t) => photos.some((g) => g.topic === t));
+  const url = `${SITE}/gallery.html`;
+  const ownCount = photos.filter((g) => g.own).length;
+  return pageShell({
+    url,
+    title: "Gallery – Cold-Pressed Oils, Seeds & Bottles | Varam's",
+    desc: "Photos of Varam's cold-pressed oil bottles, and of the seeds, pressing and kitchens behind every bottle of ghani oil from Vijayawada.",
+    image: `${SITE}/${photos[0].src}`,
+    bodyClass: "gallery-page",
+    ld: [
+      {
+        "@context": "https://schema.org",
+        "@type": "ImageGallery",
+        "@id": `${url}#gallery`,
+        url,
+        name: "Varam's gallery",
+        inLanguage: "en-IN",
+        about: { "@id": `${SITE}/index.html#store` },
+        image: photos.map((g, i) => ({
+          "@type": "ImageObject",
+          contentUrl: g.own ? `${SITE}/${g.src}` : galleryImage(g, i).big,
+          caption: g.caption,
+          ...(g.own ? { creator: { "@id": `${SITE}/index.html#store` } } : { creditText: "Unsplash", license: "https://unsplash.com/license" }),
+        })),
+      },
+      breadcrumbLd([
+        ["Home", `${SITE}/`],
+        ["Gallery", url],
+      ]),
+    ],
+    main: `    <header class="page-hero">
+      <div class="container narrow">
+        <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><span aria-current="page">Gallery</span></nav>
+        <p class="eyebrow"><span class="te" lang="te">చిత్రాలు</span> Gallery</p>
+        <h1>From seed to bottle</h1>
+        <p class="lead">Our bottles, and the seeds, fields and kitchens behind every drop of ghani oil. Tap any photo to see it larger.</p>
+      </div>
+    </header>
+
+    <section class="section" aria-label="Photos">
+      <div class="container">
+        <div class="chips gallery-filters" role="toolbar" aria-label="Filter photos">
+          <button type="button" class="chip" data-topic="All" aria-pressed="true">All</button>${topics
+            .map((t) => `<button type="button" class="chip" data-topic="${esc(t)}" aria-pressed="false">${esc(t)}</button>`)
+            .join("")}
+        </div>
+        <ul class="gallery" id="gallery">
+          ${photos.map((g, i) => galleryItem(g, i, { lazy: i > 5 })).join("\n          ")}
+        </ul>
+        <p class="g-credits">The ${ownCount} bottle photos are Varam&#39;s own. Other photos are from <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a>, used under the Unsplash License.</p>
+      </div>
+    </section>
+    ${lightbox}`,
+  });
 }
 
 /* ---------------- Blog (fully server-rendered from src/data/blog.js) ---------------- */
@@ -480,6 +600,7 @@ function sitemap() {
     url("contact.html", "", "0.8"),
     url("faq.html", "", "0.6"),
     url("blog.html", "", "0.7"),
+    url("gallery.html", "", "0.5"),
     ...blogPosts().map((p) =>
       `  <url><loc>${blogUrl(p)}</loc><lastmod>${p.updated || p.date}</lastmod><priority>0.6</priority><image:image><image:loc>${esc(coverSrc(p, 1200, 630))}</image:loc><image:title>${esc(p.title)}</image:title></image:image></url>`,
     ),
@@ -737,4 +858,4 @@ ${items.join("\n")}
 `;
 }
 
-module.exports = { home, shop, faqPage, processPage, contactPage, aboutPage, blogIndex, blogPost, blogPosts, product, sitemap, llmsTxt, llmsFull, productMarkdown, merchantFeed, faqs };
+module.exports = { home, shop, faqPage, processPage, contactPage, aboutPage, galleryPage, blogIndex, blogPost, blogPosts, product, sitemap, llmsTxt, llmsFull, productMarkdown, merchantFeed, faqs };

@@ -25,6 +25,7 @@ router.get(["/process", "/process.html"], (req, res) => html(res, render.process
 router.get(["/contact", "/contact.html"], (req, res) => html(res, render.contactPage()));
 router.get(["/about", "/about.html"], (req, res) => html(res, render.aboutPage()));
 router.get(["/blog", "/blog.html"], (req, res) => html(res, render.blogIndex()));
+router.get(["/gallery", "/gallery.html"], (req, res) => html(res, render.galleryPage()));
 router.get("/blog/:slug", (req, res, next) => {
   const page = render.blogPost(req.params.slug.replace(/\.html$/, ""));
   if (!page) return next();
